@@ -1,0 +1,4824 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>preact-signal-hook-forms — documentation</title>
+    <meta
+      name="description"
+      content="Performant, fully-typed forms for Preact built entirely on @preact/signals. Signal-first, zero re-render. Complete API reference."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235B4BD6'/%3E%3Cpath d='M6 21c4 0 4-10 8-10s4 10 8 10 4-10 4-10' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      /* ── tokens ──────────────────────────────────────────────────────── */
+      :root {
+        --ground: #fbfbfd;
+        --surface: #ffffff;
+        --surface-2: #f3f4f8;
+        --code-bg: #f7f7fb;
+        --ink: #14161c;
+        --ink-2: #3a3f4c;
+        --muted: #6b7181;
+        --line: #e3e5ec;
+        --line-2: #edeff4;
+        --accent: #5b4bd6;
+        --accent-2: #4436b8;
+        --accent-soft: #efecfd;
+        --wire: #0e7c7b;
+        --warn: #8a5200;
+        --warn-soft: #fcf3e5;
+        --warn-line: #e8cda0;
+        --danger: #b42318;
+        --danger-soft: #fdf1f0;
+        --danger-line: #f0c8c4;
+        --tok-str: #0e7c7b;
+        --tok-kw: #7a3ea8;
+        --tok-com: #8a90a0;
+        --tok-num: #a34a00;
+        --tok-key: #2b5fcf;
+        --shadow: 0 1px 2px rgba(20, 22, 28, 0.05),
+          0 8px 24px -12px rgba(20, 22, 28, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #0e1014;
+          --surface: #14171d;
+          --surface-2: #191d25;
+          --code-bg: #12151b;
+          --ink: #e9ebf1;
+          --ink-2: #c3c9d6;
+          --muted: #8b93a6;
+          --line: #262b35;
+          --line-2: #1e222b;
+          --accent: #a99bff;
+          --accent-2: #c3b8ff;
+          --accent-soft: #1e1b33;
+          --wire: #4fd1c5;
+          --warn: #e2a85c;
+          --warn-soft: #241c10;
+          --warn-line: #4a3a1e;
+          --danger: #ff9086;
+          --danger-soft: #251413;
+          --danger-line: #4c2622;
+          --tok-str: #5fd3c6;
+          --tok-kw: #c79bf0;
+          --tok-com: #6e7688;
+          --tok-num: #e0a162;
+          --tok-key: #8ab4ff;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+            0 8px 24px -12px rgba(0, 0, 0, 0.6);
+        }
+      }
+      :root[data-theme="dark"] {
+        --ground: #0e1014;
+        --surface: #14171d;
+        --surface-2: #191d25;
+        --code-bg: #12151b;
+        --ink: #e9ebf1;
+        --ink-2: #c3c9d6;
+        --muted: #8b93a6;
+        --line: #262b35;
+        --line-2: #1e222b;
+        --accent: #a99bff;
+        --accent-2: #c3b8ff;
+        --accent-soft: #1e1b33;
+        --wire: #4fd1c5;
+        --warn: #e2a85c;
+        --warn-soft: #241c10;
+        --warn-line: #4a3a1e;
+        --danger: #ff9086;
+        --danger-soft: #251413;
+        --danger-line: #4c2622;
+        --tok-str: #5fd3c6;
+        --tok-kw: #c79bf0;
+        --tok-com: #6e7688;
+        --tok-num: #e0a162;
+        --tok-key: #8ab4ff;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+          0 8px 24px -12px rgba(0, 0, 0, 0.6);
+      }
+      :root[data-theme="light"] {
+        --ground: #fbfbfd;
+        --surface: #ffffff;
+        --surface-2: #f3f4f8;
+        --code-bg: #f7f7fb;
+        --ink: #14161c;
+        --ink-2: #3a3f4c;
+        --muted: #6b7181;
+        --line: #e3e5ec;
+        --line-2: #edeff4;
+        --accent: #5b4bd6;
+        --accent-2: #4436b8;
+        --accent-soft: #efecfd;
+        --wire: #0e7c7b;
+        --warn: #8a5200;
+        --warn-soft: #fcf3e5;
+        --warn-line: #e8cda0;
+        --danger: #b42318;
+        --danger-soft: #fdf1f0;
+        --danger-line: #f0c8c4;
+        --tok-str: #0e7c7b;
+        --tok-kw: #7a3ea8;
+        --tok-com: #8a90a0;
+        --tok-num: #a34a00;
+        --tok-key: #2b5fcf;
+        --shadow: 0 1px 2px rgba(20, 22, 28, 0.05),
+          0 8px 24px -12px rgba(20, 22, 28, 0.14);
+      }
+
+      /* ── base ────────────────────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+        scroll-padding-top: 1.5rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── shell ───────────────────────────────────────────────────────── */
+      .shell {
+        display: grid;
+        grid-template-columns: 17rem minmax(0, 1fr);
+        gap: 3.5rem;
+        max-width: 78rem;
+        margin: 0 auto;
+        padding: 0 1.75rem;
+      }
+      @media (max-width: 62rem) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+      }
+
+      /* ── sidebar ─────────────────────────────────────────────────────── */
+      .rail {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        overflow-y: auto;
+        padding: 2.25rem 0 3rem;
+      }
+      @media (max-width: 62rem) {
+        .rail {
+          position: static;
+          max-height: none;
+          overflow: visible;
+          padding-bottom: 0;
+        }
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 0.35rem;
+      }
+      .brand-mark {
+        font: 600 0.95rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--accent);
+        letter-spacing: -0.01em;
+      }
+      .brand-ver {
+        font: 500 0.7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--muted);
+        padding: 0.15rem 0.35rem;
+        border: 1px solid var(--line);
+        border-radius: 0.3rem;
+      }
+      .brand-sub {
+        margin: 0 0 1.5rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .toc-title {
+        font: 600 0.68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin: 0 0 0.7rem;
+      }
+      nav.toc ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.05rem;
+      }
+      nav.toc > ol > li > a {
+        font-weight: 550;
+      }
+      nav.toc a {
+        display: block;
+        padding: 0.27rem 0.6rem;
+        border-left: 2px solid var(--line-2);
+        color: var(--ink-2);
+        text-decoration: none;
+        font-size: 0.855rem;
+        line-height: 1.35;
+        transition: color 0.12s, border-color 0.12s, background 0.12s;
+      }
+      nav.toc a:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-left-color: var(--accent);
+      }
+      nav.toc a.is-active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        font-weight: 600;
+      }
+      nav.toc a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        border-radius: 0.2rem;
+      }
+      nav.toc ol ol a {
+        padding-left: 1.35rem;
+        font-size: 0.81rem;
+        color: var(--muted);
+      }
+      .rail-foot {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .theme-toggle {
+        font: 500 0.78rem/1 system-ui, sans-serif;
+        color: var(--ink-2);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 0.45rem;
+        padding: 0.42rem 0.7rem;
+        cursor: pointer;
+        text-align: left;
+      }
+      .theme-toggle:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* mobile TOC: a plain container on desktop, a collapsible panel below 62rem */
+      @media (max-width: 62rem) {
+        .toc-shell {
+          border: 1px solid var(--line);
+          border-radius: 0.6rem;
+          background: var(--surface);
+          padding: 0.35rem 0.8rem;
+          margin-bottom: 1.5rem;
+        }
+        .toc-shell > summary {
+          cursor: pointer;
+          font: 600 0.8rem/2.2 system-ui, sans-serif;
+          color: var(--ink-2);
+        }
+        .toc-shell[open] > summary {
+          border-bottom: 1px solid var(--line-2);
+          margin-bottom: 0.5rem;
+        }
+        .toc-shell > summary::marker {
+          color: var(--accent);
+        }
+        .toc-shell .toc-title {
+          display: none;
+        } /* the summary already says "Contents" */
+      }
+      @media (min-width: 62.001rem) {
+        .toc-shell > summary {
+          display: none;
+        }
+      }
+
+      /* ── content ─────────────────────────────────────────────────────── */
+      main {
+        padding: 2.25rem 0 6rem;
+        min-width: 0;
+      }
+      .lede {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 2.25rem;
+        margin-bottom: 2.5rem;
+      }
+      h1 {
+        font-family: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype",
+          Palatino, serif;
+        font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.1rem);
+        line-height: 1.06;
+        letter-spacing: -0.022em;
+        font-weight: 600;
+        margin: 0 0 0.7rem;
+        text-wrap: balance;
+      }
+      .lede p {
+        font-size: 1.08rem;
+        color: var(--ink-2);
+        margin: 0 0 1rem;
+        max-width: 62ch;
+      }
+      .lede p:last-child {
+        margin-bottom: 0;
+      }
+      .pitch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 1.25rem;
+      }
+      .pitch span {
+        font: 500 0.74rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--wire);
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 2rem;
+        padding: 0.38rem 0.7rem;
+      }
+
+      section {
+        scroll-margin-top: 1.5rem;
+        padding-top: 2.75rem;
+      }
+      section + section {
+        border-top: 1px solid var(--line-2);
+      }
+      h2 {
+        font-family: ui-serif, Georgia, "Iowan Old Style", Palatino, serif;
+        font-size: 1.85rem;
+        line-height: 1.15;
+        letter-spacing: -0.017em;
+        font-weight: 600;
+        margin: 0 0 0.35rem;
+        text-wrap: balance;
+      }
+      h3 {
+        font-size: 1.12rem;
+        font-weight: 650;
+        letter-spacing: -0.006em;
+        margin: 2.25rem 0 0.6rem;
+        text-wrap: balance;
+      }
+      h4 {
+        font: 600 0.72rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin: 1.75rem 0 0.55rem;
+      }
+      .eyebrow {
+        font: 600 0.68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        color: var(--accent);
+        margin: 0 0 0.55rem;
+      }
+      p {
+        margin: 0 0 1rem;
+        max-width: 68ch;
+      }
+      li > p {
+        margin-bottom: 0.4rem;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.17em;
+        text-decoration-thickness: 0.06em;
+      }
+      a:hover {
+        color: var(--accent-2);
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 0.15rem;
+      }
+      ul,
+      ol {
+        margin: 0 0 1rem;
+        padding-left: 1.25rem;
+        max-width: 68ch;
+      }
+      li {
+        margin-bottom: 0.35rem;
+      }
+      li::marker {
+        color: var(--muted);
+      }
+      strong {
+        font-weight: 640;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line-2);
+        margin: 2rem 0;
+      }
+
+      /* inline code */
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+          "Liberation Mono", monospace;
+        font-size: 0.875em;
+      }
+      p > code,
+      li > code,
+      td > code,
+      th > code,
+      h3 > code,
+      h2 > code,
+      summary > code,
+      dt > code {
+        background: var(--surface-2);
+        border: 1px solid var(--line-2);
+        border-radius: 0.3rem;
+        padding: 0.08em 0.34em;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+
+      /* code blocks */
+      .snippet {
+        margin: 0 0 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--code-bg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .snippet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.45rem 0.8rem;
+        border-bottom: 1px solid var(--line-2);
+        background: var(--surface);
+      }
+      .snippet-lang {
+        font: 600 0.66rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+      }
+      .snippet-note {
+        font: 500 0.72rem/1.3 system-ui, sans-serif;
+        color: var(--muted);
+        text-align: right;
+      }
+      .snippet pre {
+        margin: 0;
+        padding: 0.95rem 1rem;
+        overflow-x: auto;
+        font-size: 0.845rem;
+        line-height: 1.62;
+      }
+      .snippet code {
+        color: var(--ink);
+        white-space: pre;
+      }
+      .tok-str {
+        color: var(--tok-str);
+      }
+      .tok-kw {
+        color: var(--tok-kw);
+      }
+      .tok-com {
+        color: var(--tok-com);
+        font-style: italic;
+      }
+      .tok-num {
+        color: var(--tok-num);
+      }
+      .tok-key {
+        color: var(--tok-key);
+      }
+
+      /* callouts */
+      .note {
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        background: var(--surface);
+        border-radius: 0.5rem;
+        padding: 0.9rem 1.1rem;
+        margin: 0 0 1.25rem;
+      }
+      .note > :last-child {
+        margin-bottom: 0;
+      }
+      .note-label {
+        font: 600 0.68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .note.warn {
+        border-left-color: var(--warn);
+        background: var(--warn-soft);
+        border-color: var(--warn-line);
+      }
+      .note.warn .note-label {
+        color: var(--warn);
+      }
+      .note.danger {
+        border-left-color: var(--danger);
+        background: var(--danger-soft);
+        border-color: var(--danger-line);
+      }
+      .note.danger .note-label {
+        color: var(--danger);
+      }
+
+      /* tables */
+      .table-wrap {
+        overflow-x: auto;
+        margin: 0 0 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--surface);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.875rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.6rem 0.85rem;
+        border-bottom: 1px solid var(--line-2);
+        vertical-align: top;
+      }
+      thead th {
+        font: 600 0.68rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+        background: var(--surface-2);
+        white-space: nowrap;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      td code {
+        white-space: nowrap;
+      }
+      td:first-child {
+        white-space: nowrap;
+      }
+
+      /* definition rows for option reference */
+      .opts {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        overflow: hidden;
+        margin: 0 0 1.25rem;
+        background: var(--surface);
+      }
+      .opt {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 1fr);
+        gap: 1.25rem;
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid var(--line-2);
+      }
+      .opt:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: 46rem) {
+        .opt {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.25rem;
+        }
+      }
+      .opt-name {
+        font: 600 0.82rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--accent);
+        word-break: break-word;
+      }
+      .opt-type {
+        display: block;
+        font: 400 0.74rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+        color: var(--muted);
+        margin-top: 0.15rem;
+        white-space: normal;
+      }
+      .opt-body {
+        font-size: 0.9rem;
+        color: var(--ink-2);
+      }
+      .opt-body > :last-child {
+        margin-bottom: 0;
+      }
+      .opt-body p {
+        margin-bottom: 0.5rem;
+        max-width: none;
+      }
+
+      .anchor {
+        color: var(--muted);
+        text-decoration: none;
+        opacity: 0;
+        margin-left: 0.4rem;
+        font-weight: 400;
+      }
+      h2:hover .anchor,
+      h3:hover .anchor,
+      .anchor:focus-visible {
+        opacity: 1;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 4rem;
+        padding-top: 1.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="rail">
+        <div class="brand">
+          <span class="brand-mark">preact-signal-hook-forms</span>
+          <span class="brand-ver">0.1.1</span>
+        </div>
+        <p class="brand-sub">
+          Fully-typed forms for Preact. Signal-first, zero re-render.
+        </p>
+
+        <details class="toc-shell" open>
+          <summary>Contents</summary>
+          <p class="toc-title">Contents</p>
+          <nav class="toc" aria-label="Table of contents">
+            <ol>
+              <li><a href="#install">Install</a></li>
+              <li><a href="#quick-start">Quick start</a></li>
+              <li><a href="#signal-rules">The signal rules</a></li>
+              <li>
+                <a href="#use-form">useForm</a>
+                <ol>
+                  <li><a href="#use-form-options">Options</a></li>
+                  <li><a href="#control-surface">The control object</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#register">register</a>
+                <ol>
+                  <li><a href="#register-return">What it returns</a></li>
+                  <li><a href="#input-types">Every input type</a></li>
+                  <li><a href="#value-as">Value transforms</a></li>
+                </ol>
+              </li>
+              <li><a href="#reading">Reading values</a></li>
+              <li>
+                <a href="#writing">Writing values</a>
+                <ol>
+                  <li><a href="#set-field-value">setFieldValue</a></li>
+                  <li><a href="#set-value">setValue</a></li>
+                  <li><a href="#reset">reset &amp; resetField</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#form-state">Form state</a>
+                <ol>
+                  <li><a href="#field-state">getFieldState</a></li>
+                  <li><a href="#showing-errors">Showing errors</a></li>
+                  <li><a href="#shared">shared</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#validation">Validation</a>
+                <ol>
+                  <li><a href="#built-in-rules">Built-in rules</a></li>
+                  <li><a href="#custom-validators">Custom validators</a></li>
+                  <li>
+                    <a href="#async-validation">Async &amp; AbortSignal</a>
+                  </li>
+                  <li><a href="#cross-field">Cross-field &amp; deps</a></li>
+                  <li><a href="#validation-timing">When it runs</a></li>
+                  <li><a href="#manual-validation">Manual control</a></li>
+                </ol>
+              </li>
+              <li><a href="#resolvers">Schema resolvers</a></li>
+              <li><a href="#submitting">Submitting</a></li>
+              <li>
+                <a href="#components">Components</a>
+                <ol>
+                  <li><a href="#form-component">Form</a></li>
+                  <li><a href="#field-component">Field</a></li>
+                  <li><a href="#controller">Controller</a></li>
+                  <li><a href="#form-provider">FormProvider</a></li>
+                </ol>
+              </li>
+              <li><a href="#field-arrays">Field arrays</a></li>
+              <li><a href="#other-hooks">Other hooks</a></li>
+              <li><a href="#recipes">Recipes</a></li>
+              <li><a href="#typescript">TypeScript</a></li>
+              <li><a href="#migration">From react-hook-form</a></li>
+              <li><a href="#exports">Exports</a></li>
+            </ol>
+          </nav>
+        </details>
+
+        <div class="rail-foot">
+          <button
+            class="theme-toggle"
+            type="button"
+            id="theme-toggle"
+            aria-live="polite"
+          >
+            Switch theme
+          </button>
+        </div>
+      </div>
+
+      <main>
+        <header class="lede">
+          <h1>preact-signal-hook-forms</h1>
+          <p>
+            Performant, fully-typed forms for Preact — a
+            <a href="https://react-hook-form.com">react-hook-form</a> analogue
+            built entirely on <code>@preact/signals</code>.
+          </p>
+          <p>
+            The component body runs <strong>once</strong>. Every value, error
+            and flag is a signal bound straight to a DOM attribute or text node,
+            so typing into a field updates the input, its error message, the
+            submit button's disabled state and a live JSON preview — without
+            re-rendering a single component. Validation, field arrays, schema
+            resolvers and dot-path types all come along.
+          </p>
+          <div class="pitch">
+            <span>zero re-render</span>
+            <span>signal-first</span>
+            <span>dot-path types</span>
+            <span>built-in + schema validation</span>
+            <span>race-safe async</span>
+            <span>tree-shakeable</span>
+          </div>
+        </header>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="install">
+          <p class="eyebrow">Getting started</p>
+          <h2>
+            Install<a
+              class="anchor"
+              href="#install"
+              aria-label="Link to Install"
+              >#</a
+            >
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">sh</span></div>
+            <pre><code data-lang="sh">npm i @dmytromykhailiuk/preact-signal-hook-forms @preact/signals preact</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Peer dependency</th>
+                  <th>Version</th>
+                  <th>Required</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>preact</code></td>
+                  <td><code>&gt;=10.11.0</code></td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td><code>@preact/signals</code></td>
+                  <td><code>&gt;=1.2.0</code> or <code>^2.0.0</code></td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>zod</code> / <code>valibot</code> / <code>yup</code>
+                  </td>
+                  <td>any recent</td>
+                  <td>Only for that resolver</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Node ≥ 18. The package ships ESM + CJS with full type declarations;
+            each schema resolver lives behind its own entry point, so an unused
+            schema library never reaches your bundle.
+          </p>
+          <div class="note">
+            <span class="note-label">Signals v2</span>
+            <p>
+              The <code>&lt;For&gt;</code> and <code>&lt;Show&gt;</code> helpers
+              used throughout the
+              <a href="#field-arrays">field array</a> examples come from
+              <code>@preact/signals/utils</code>, which needs
+              <code>@preact/signals</code> <strong>^2.0.0</strong>. Everything
+              else works on v1 too — on v1, iterate with
+              <code>fields.value.map(...)</code> instead.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="quick-start">
+          <h2>
+            Quick start<a
+              class="anchor"
+              href="#quick-start"
+              aria-label="Link to Quick start"
+              >#</a
+            >
+          </h2>
+          <p>
+            One hook, one spread per input. Notice there is no state, no
+            <code>useState</code>, and no dependency array anywhere.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >This function body executes exactly once</span
+              >
+            </div>
+            <pre><code data-lang="tsx">import { useForm } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+type Values = { email: string; password: string };
+
+export function LoginForm() {
+  const form = useForm&lt;Values&gt;({
+    defaultValues: { email: "", password: "" },
+    mode: "onBlur",
+  });
+
+  const onSubmit = form.handleSubmit(async (values) =&gt; {
+    // `values` is fully typed: { email: string; password: string }
+    await api.login(values);
+  });
+
+  return (
+    &lt;form onSubmit={onSubmit}&gt;
+      {/* the value signal binds straight to the DOM attribute */}
+      &lt;input {...form.register("email", { required: "Email is required" })} /&gt;
+
+      {/* a signal rendered as a live text node — updates on every keystroke */}
+      &lt;p&gt;You typed: {form.watch("email")}&lt;/p&gt;
+
+      &lt;input type="password" {...form.register("password", { minLength: 8 })} /&gt;
+
+      {/* signals go straight into attributes, no `.value` needed */}
+      &lt;button disabled={form.formState.isSubmitting}&gt;Sign in&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+          </div>
+
+          <h3>
+            Why signals?<a
+              class="anchor"
+              href="#quick-start"
+              aria-label="Link to Why signals"
+              >#</a
+            >
+          </h3>
+          <p>
+            react-hook-form is fast because it is <em>uncontrolled</em>: it
+            dodges re-renders by reading the DOM through refs, which is why
+            <code>watch</code> costs you a render and controlled third-party
+            inputs need <code>&lt;Controller&gt;</code>.
+          </p>
+          <p>
+            This library arrives at the same destination from the opposite
+            direction. The field value <strong>is</strong> a signal, and Preact
+            binds signals directly to DOM attributes and text nodes. The value
+            is fully controlled — you can read it, write it, watch it, derive
+            from it — and still nothing re-renders.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>What changes</th>
+                  <th>What re-renders</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A field's value (typing)</td>
+                  <td>Nothing — the bound attribute updates</td>
+                </tr>
+                <tr>
+                  <td>An error appears or clears</td>
+                  <td>Nothing — the bound text node updates</td>
+                </tr>
+                <tr>
+                  <td>Submit starts/ends</td>
+                  <td>Nothing — the bound <code>disabled</code> updates</td>
+                </tr>
+                <tr>
+                  <td>A field array gains/loses a row</td>
+                  <td>
+                    Nothing, with <code>&lt;For&gt;</code>; the host component,
+                    with <code>.map()</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>A <code>&lt;Controller&gt;</code>'s value</td>
+                  <td>
+                    Only if you read <code>field.value.value</code> in its
+                    render body
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="signal-rules">
+          <h2>
+            The signal rules<a
+              class="anchor"
+              href="#signal-rules"
+              aria-label="Link to The signal rules"
+              >#</a
+            >
+          </h2>
+          <p>
+            Everything the API hands back is a signal, a callback or a stable
+            reference — never a plain value that changes underneath you. Three
+            rules keep the zero-re-render promise intact:
+          </p>
+          <ol>
+            <li>
+              <strong
+                >Don't read <code>.value</code> in a component body.</strong
+              >
+              That subscribes the component and re-renders it on every change.
+              Unwrap inside <code>computed</code> / <code>useComputed</code> /
+              <code>effect</code> / <code>useSignalEffect</code>, or inside an
+              event handler (where reads are untracked anyway).
+            </li>
+            <li>
+              <strong>Pass signals straight to JSX</strong> —
+              <code>disabled={form.formState.isSubmitting}</code>,
+              <code>&lt;span&gt;{errorMessage}&lt;/span&gt;</code>. Preact binds
+              them without involving the component.
+            </li>
+            <li>
+              <strong
+                >Use <code>peek()</code> or <code>getValues()</code> for one-off
+                reads</strong
+              >
+              in handlers, so you never accidentally create a subscription.
+            </li>
+          </ol>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >The same UI, once wrong and once right</span
+              >
+            </div>
+            <pre><code data-lang="tsx">function Bad({ form }) {
+  // ❌ subscribes the whole component: every keystroke re-renders it
+  const email = form.watch("email").value;
+  const error = form.formState.errors.value.email?.message;
+  return &lt;&gt;&lt;p&gt;{email}&lt;/p&gt;&lt;span&gt;{error}&lt;/span&gt;&lt;/&gt;;
+}
+
+function Good({ form }) {
+  // ✅ signals rendered as text nodes: the component never runs again
+  const error = useComputed(() =&gt; form.getFieldState("email").error.value?.message ?? "");
+  return &lt;&gt;&lt;p&gt;{form.watch("email")}&lt;/p&gt;&lt;span&gt;{error}&lt;/span&gt;&lt;/&gt;;
+}</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Reading is not forbidden</span>
+            <p>
+              Reading <code>.value</code> in a component body is a deliberate
+              choice, not a bug — sometimes you genuinely want a re-render (to
+              switch layouts, to render a completely different tree). The rule
+              exists so that it is always a choice you made, never one the
+              library made for you.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="use-form">
+          <p class="eyebrow">Reference</p>
+          <h2>
+            useForm<a
+              class="anchor"
+              href="#use-form"
+              aria-label="Link to useForm"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>useForm&lt;Values&gt;(options?)</code> creates a controller
+            that is <strong>stable for the component's lifetime</strong>. It
+            never changes identity, so it needs no dependency array, no
+            memoisation and no ref.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const form = useForm&lt;Values&gt;({
+  defaultValues: { email: "", profile: { age: 0 }, tags: [] },
+  mode: "onTouched",
+  reValidateMode: "onChange",
+  criteriaMode: "all",
+  delayError: 400,
+  shouldFocusError: true,
+  shouldUnregister: false,
+});</code></pre>
+          </div>
+
+          <h3 id="use-form-options">
+            Options<a
+              class="anchor"
+              href="#use-form-options"
+              aria-label="Link to Options"
+              >#</a
+            >
+          </h3>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                defaultValues<span class="opt-type">Partial&lt;Values&gt;</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  The initial model, and the baseline
+                  <code>isDirty</code> compares against. Deep-cloned on the way
+                  in, so the object you pass is never mutated.
+                </p>
+                <p>
+                  Also the target of <a href="#reset"><code>reset()</code></a
+                  >: fields whose path is missing from the defaults reset to
+                  <code>undefined</code>, and array fields to <code>[]</code>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                mode<span class="opt-type"
+                  >"onChange" | "onBlur" | "onSubmit" | "onTouched" | "all" —
+                  default "onSubmit"</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  When a field validates <strong>for the first time</strong>.
+                  See the <a href="#validation-timing">timing matrix</a>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                reValidateMode<span class="opt-type"
+                  >"onChange" | "onBlur" | "onSubmit" — default "onChange"</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Takes over once the field already shows an error
+                  <em>or</em> the form has been submitted once. The default pair
+                  — validate on submit, re-validate on change — means users
+                  aren't nagged while typing, but a message disappears the
+                  instant the input becomes valid.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                resolver<span class="opt-type">Resolver&lt;Values&gt;</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Schema validation for the whole model. See
+                  <a href="#resolvers">resolvers</a>.
+                </p>
+                <p>
+                  <strong
+                    >Configuring a resolver disables built-in rules
+                    entirely</strong
+                  >, including <code>validate</code> — the schema becomes the
+                  single source of truth.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                criteriaMode<span class="opt-type"
+                  >"firstError" | "all" — default "firstError"</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  <code>"firstError"</code> stops at the first failing rule.
+                  <code>"all"</code> keeps going and collects every failure into
+                  <code>error.types</code> (<code
+                    >{ minLength: "Too short", pattern: "Bad format" }</code
+                  >), while <code>error.type</code>/<code>error.message</code>
+                  still hold the first one.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                shouldFocusError<span class="opt-type"
+                  >boolean — default true</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  On a failed submit, focus the first field (in registration
+                  order) that has an error.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                shouldUnregister<span class="opt-type"
+                  >boolean — default false</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  When <code>true</code>, <code>unregister(name)</code> also
+                  strips the path out of the default values and the model, so an
+                  unmounted field leaves nothing behind in the submitted
+                  payload. When <code>false</code> the value survives.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                delayError<span class="opt-type">number (ms)</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Debounces the <em>appearance</em> of a new error. Validation
+                  still runs immediately — only the message is held back, so it
+                  never flashes mid-keystroke.
+                </p>
+                <p>
+                  Clearing is always instant, an error already on screen updates
+                  instantly, and <code>setError</code> bypasses the delay
+                  entirely.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="note warn">
+            <span class="note-label">Options are read once</span>
+            <p>
+              <code>useForm</code> keeps the <strong>first</strong> options
+              object it is given; later renders passing a different one change
+              nothing. This matches react-hook-form, and it is what makes the
+              controller stable. To change validation behaviour at runtime, keep
+              the mode fixed and drive the rules instead — e.g. toggle
+              <code>disabled</code> on a field's rules, or call
+              <code>trigger()</code> yourself.
+            </p>
+          </div>
+
+          <h3 id="control-surface">
+            The control object<a
+              class="anchor"
+              href="#control-surface"
+              aria-label="Link to The control object"
+              >#</a
+            >
+          </h3>
+          <p>
+            <code>useForm</code> returns the whole <code>FormControl</code>. Its
+            <code>.control</code> property is a self-reference, so
+            <code>form</code> and <code>form.control</code> are the same object
+            — pass either to <code>&lt;Field&gt;</code>,
+            <code>&lt;Controller&gt;</code> or <code>useFieldArray</code>.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Signature</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>register</code></td>
+                  <td><code>(name, rules?) =&gt; RegisterReturn</code></td>
+                  <td>Props to spread on a DOM element</td>
+                </tr>
+                <tr>
+                  <td><code>unregister</code></td>
+                  <td><code>(name?) =&gt; void</code></td>
+                  <td>Drop one, several, or all fields</td>
+                </tr>
+                <tr>
+                  <td><code>handleSubmit</code></td>
+                  <td>
+                    <code
+                      >(onValid, onInvalid?) =&gt; (e?) =&gt;
+                      Promise&lt;void&gt;</code
+                    >
+                  </td>
+                  <td>Validating submit handler</td>
+                </tr>
+                <tr>
+                  <td><code>values</code></td>
+                  <td><code>ReadonlySignal&lt;Values&gt;</code></td>
+                  <td>The whole model, reactive</td>
+                </tr>
+                <tr>
+                  <td><code>watch</code></td>
+                  <td><code>(name?) =&gt; ReadonlySignal</code></td>
+                  <td>One field or the whole model</td>
+                </tr>
+                <tr>
+                  <td><code>getValues</code></td>
+                  <td><code>(name?) =&gt; value</code></td>
+                  <td>Non-reactive snapshot</td>
+                </tr>
+                <tr>
+                  <td><code>setFieldValue</code></td>
+                  <td><code>(name, value, options?) =&gt; void</code></td>
+                  <td>Write one field</td>
+                </tr>
+                <tr>
+                  <td><code>setValue</code></td>
+                  <td><code>(values, options?) =&gt; void</code></td>
+                  <td>Replace the whole model</td>
+                </tr>
+                <tr>
+                  <td><code>setError</code></td>
+                  <td><code>(name, error) =&gt; void</code></td>
+                  <td>Set an error manually</td>
+                </tr>
+                <tr>
+                  <td><code>clearErrors</code></td>
+                  <td><code>(name?) =&gt; void</code></td>
+                  <td>Clear errors, cancel in-flight runs</td>
+                </tr>
+                <tr>
+                  <td><code>trigger</code></td>
+                  <td><code>(name?) =&gt; Promise&lt;boolean&gt;</code></td>
+                  <td>Validate on demand</td>
+                </tr>
+                <tr>
+                  <td><code>reset</code></td>
+                  <td><code>(values?, options?) =&gt; void</code></td>
+                  <td>Restore the baseline</td>
+                </tr>
+                <tr>
+                  <td><code>resetField</code></td>
+                  <td><code>(name) =&gt; void</code></td>
+                  <td>Restore one field</td>
+                </tr>
+                <tr>
+                  <td><code>setFocus</code></td>
+                  <td><code>(name) =&gt; void</code></td>
+                  <td>Focus a field's element</td>
+                </tr>
+                <tr>
+                  <td><code>getFieldState</code></td>
+                  <td><code>(name) =&gt; FieldState</code></td>
+                  <td>Per-field reactive state</td>
+                </tr>
+                <tr>
+                  <td><code>formState</code></td>
+                  <td><code>FormState&lt;Values&gt;</code></td>
+                  <td>Form-wide reactive state</td>
+                </tr>
+                <tr>
+                  <td><code>control</code></td>
+                  <td><code>FormControl&lt;Values&gt;</code></td>
+                  <td>Self-reference for components</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The same object can be built outside a component with
+            <code>createFormControl&lt;Values&gt;(options)</code> — it is pure
+            TypeScript with no Preact hooks involved, which is how the form
+            logic can be tested, or driven from a module-scope singleton,
+            without rendering anything.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">ts</span
+              ><span class="snippet-note"
+                >A form control with no component in sight</span
+              >
+            </div>
+            <pre><code data-lang="ts">import { createFormControl } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+const control = createFormControl&lt;{ query: string }&gt;({ defaultValues: { query: "" } });
+
+control.setFieldValue("query", "signals");
+await control.trigger();
+control.getValues();            // { query: "signals" }
+control.formState.isValid.value; // true</code></pre>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="register">
+          <h2>
+            register<a
+              class="anchor"
+              href="#register"
+              aria-label="Link to register"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>register(name, rules?)</code> returns the props that connect a
+            DOM element to a field. Spread them and you are done — the element
+            is bound in both directions, validation is wired, and the field is
+            registered for submission.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">&lt;input {...form.register("email", { required: true, pattern: /@/ })} /&gt;</code></pre>
+          </div>
+          <p>
+            Calling <code>register</code> again for the same name is safe and
+            idempotent: it returns fresh props but reuses the same underlying
+            field node, and
+            <strong
+              >replaces that field's rules with the ones you just passed</strong
+            >. It is the normal thing to do on every render.
+          </p>
+
+          <h3 id="register-return">
+            What it returns<a
+              class="anchor"
+              href="#register-return"
+              aria-label="Link to What it returns"
+              >#</a
+            >
+          </h3>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                name<span class="opt-type">string</span>
+              </div>
+              <div class="opt-body">
+                <p>The field's dot-path, forwarded to the element.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                value<span class="opt-type"
+                  >ReadonlySignal&lt;string | number&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  The field's <strong>display</strong> signal, bound directly to
+                  the element's <code>value</code> attribute. Nullish model
+                  values surface as <code>""</code>, so an empty field renders
+                  empty rather than the literal string <code>"undefined"</code>.
+                </p>
+                <p>
+                  Read the real model value with <code>getValues(name)</code> or
+                  <code>watch(name)</code> — those give you
+                  <code>undefined</code>, <code>Date</code>,
+                  <code>FileList</code> and friends untouched.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                onInput / onChange<span class="opt-type"
+                  >(event: Event) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Both read the element, apply
+                  <a href="#value-as">value transforms</a>, write the model,
+                  sync sibling elements bound to the same field (a radio group,
+                  a mirrored input), call your own <code>rules.onChange</code>,
+                  then validate if the mode says so.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                onBlur<span class="opt-type">(event: Event) =&gt; void</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Marks the field touched, calls your <code>rules.onBlur</code>,
+                  then validates if the mode says so.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                ref<span class="opt-type"
+                  >(el: FieldElement | null) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Attaches the element. For checkbox / radio / file /
+                  multi-select — which cannot be driven through the
+                  <code>value</code> attribute — the ref installs an effect that
+                  pushes the signal into <code>checked</code>/<code
+                    >selected</code
+                  >
+                  instead. It also enables <code>setFocus</code> and the
+                  focus-first-error behaviour.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                disabled<span class="opt-type">boolean | undefined</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Mirrors <code>rules.disabled</code>. A disabled field is
+                  skipped by validation entirely.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3 id="input-types">
+            Every input type<a
+              class="anchor"
+              href="#input-types"
+              aria-label="Link to Every input type"
+              >#</a
+            >
+          </h3>
+          <p>
+            The same spread works everywhere; the library detects the element
+            and picks the right read/write strategy.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note">Model type shown in the comment</span>
+            </div>
+            <pre><code data-lang="tsx">{/* string */}
+&lt;input {...form.register("name")} /&gt;
+&lt;textarea {...form.register("bio")} /&gt;
+
+{/* number | undefined — empty input reads as undefined, not NaN */}
+&lt;input type="number" {...form.register("age", { valueAsNumber: true, min: 18 })} /&gt;
+&lt;input type="range" {...form.register("volume")} min="0" max="100" /&gt;
+
+{/* boolean */}
+&lt;input type="checkbox" {...form.register("acceptTerms", { required: "Required" })} /&gt;
+
+{/* string — the checked radio's `value` wins; spread the same name on each */}
+&lt;input type="radio" {...form.register("plan")} value="free" /&gt;
+&lt;input type="radio" {...form.register("plan")} value="pro" /&gt;
+
+{/* string */}
+&lt;select {...form.register("country")}&gt;
+  &lt;option value=""&gt;Choose…&lt;/option&gt;
+  &lt;option value="ua"&gt;Ukraine&lt;/option&gt;
+&lt;/select&gt;
+
+{/* string[] */}
+&lt;select multiple {...form.register("skills")}&gt;
+  &lt;option value="ts"&gt;TypeScript&lt;/option&gt;
+  &lt;option value="preact"&gt;Preact&lt;/option&gt;
+&lt;/select&gt;
+
+{/* FileList | null */}
+&lt;input type="file" multiple {...form.register("attachments")} /&gt;
+
+{/* Date | null */}
+&lt;input type="date" {...form.register("bornAt", { valueAsDate: true })} /&gt;</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Element</th>
+                  <th>Model value</th>
+                  <th>Bound through</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>text / textarea / select</td>
+                  <td><code>string</code></td>
+                  <td><code>value</code> attribute (the signal)</td>
+                </tr>
+                <tr>
+                  <td><code>number</code> / <code>range</code></td>
+                  <td><code>number | undefined</code></td>
+                  <td><code>value</code> attribute</td>
+                </tr>
+                <tr>
+                  <td><code>checkbox</code></td>
+                  <td><code>boolean</code></td>
+                  <td><code>ref</code> effect → <code>checked</code></td>
+                </tr>
+                <tr>
+                  <td><code>radio</code></td>
+                  <td>the checked option's <code>value</code></td>
+                  <td><code>ref</code> effect → <code>checked</code></td>
+                </tr>
+                <tr>
+                  <td><code>file</code></td>
+                  <td><code>FileList</code></td>
+                  <td><code>ref</code>; only clearing can be written back</td>
+                </tr>
+                <tr>
+                  <td><code>select multiple</code></td>
+                  <td><code>string[]</code></td>
+                  <td><code>ref</code> effect → <code>selected</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note">
+            <span class="note-label">Number inputs</span>
+            <p>
+              An empty <code>type="number"</code> field reads as
+              <code>undefined</code>, never <code>NaN</code> — so
+              <code>required</code> catches it as expected.
+              <code>valueAsNumber</code> is implicit for number/range inputs;
+              you only need it on a text input that should still produce a
+              number.
+            </p>
+          </div>
+
+          <h3 id="value-as">
+            Value transforms<a
+              class="anchor"
+              href="#value-as"
+              aria-label="Link to Value transforms"
+              >#</a
+            >
+          </h3>
+          <p>
+            Three rule options sit between the raw DOM string and the model
+            value. They apply on every change:
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                valueAsNumber<span class="opt-type">boolean</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  <code>Number(raw)</code>, with <code>""</code> mapping to
+                  <code>undefined</code>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                valueAsDate<span class="opt-type">boolean</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  <code>new Date(raw)</code>, with <code>""</code> mapping to
+                  <code>null</code>. <code>min</code>/<code>max</code>
+                  understand the resulting <code>Date</code> and compare by
+                  timestamp.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                setValueAs<span class="opt-type">(raw: any) =&gt; Value</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Arbitrary transform, and it <strong>wins over</strong> the
+                  other two — including on number and range inputs, where it
+                  receives the raw string.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Normalising input on the way into the model</span
+              >
+            </div>
+            <pre><code data-lang="tsx">{/* trim as you go, so `required` can't be satisfied by spaces */}
+&lt;input {...form.register("username", {
+  setValueAs: (v) =&gt; String(v).trim(),
+  required: "Pick a username",
+})} /&gt;
+
+{/* "12,50" → 12.5 */}
+&lt;input {...form.register("price", { setValueAs: (v) =&gt; Number(String(v).replace(",", ".")) })} /&gt;
+
+{/* comma-separated text → string[] */}
+&lt;input {...form.register("tags", {
+  setValueAs: (v) =&gt; String(v).split(",").map((s) =&gt; s.trim()).filter(Boolean),
+})} /&gt;</code></pre>
+          </div>
+          <div class="note warn">
+            <span class="note-label">Transforms are one-way</span>
+            <p>
+              The element still displays whatever the signal holds, stringified.
+              If <code>setValueAs</code> turns text into an array, the input
+              shows <code>a,b,c</code> — the array's <code>toString()</code>.
+              For anything where display and model diverge meaningfully, use
+              <a href="#controller"><code>&lt;Controller&gt;</code></a> and own
+              both sides.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="reading">
+          <h2>
+            Reading values<a
+              class="anchor"
+              href="#reading"
+              aria-label="Link to Reading values"
+              >#</a
+            >
+          </h2>
+          <p>Three ways to read, differing only in <em>reactivity</em>:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>API</th>
+                  <th>Returns</th>
+                  <th>Use it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>form.values</code></td>
+                  <td><code>ReadonlySignal&lt;Values&gt;</code></td>
+                  <td>The whole model, reactive</td>
+                </tr>
+                <tr>
+                  <td><code>form.watch(name)</code></td>
+                  <td><code>ReadonlySignal&lt;FieldValue&gt;</code></td>
+                  <td>One field, reactive</td>
+                </tr>
+                <tr>
+                  <td><code>form.watch()</code></td>
+                  <td><code>ReadonlySignal&lt;Values&gt;</code></td>
+                  <td>Identical to <code>form.values</code></td>
+                </tr>
+                <tr>
+                  <td><code>form.getValues(name?)</code></td>
+                  <td>a plain snapshot</td>
+                  <td>Inside handlers — never subscribes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >A live debug panel that costs zero renders</span
+              >
+            </div>
+            <pre><code data-lang="tsx">import { useComputed } from "@preact/signals";
+
+function DebugPanel({ form }) {
+  const json = useComputed(() =&gt; JSON.stringify(form.values.value, null, 2));
+  return &lt;pre&gt;{json}&lt;/pre&gt;;
+}
+
+// One-off read inside a handler — no subscription created:
+function onPreview(form) {
+  const email = form.getValues("email");
+  const all = form.getValues();
+  console.log(email, all);
+}</code></pre>
+          </div>
+          <p>
+            Because <code>watch</code> returns a signal you can derive anything
+            from it without touching the component:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note">Derived UI, still no re-render</span>
+            </div>
+            <pre><code data-lang="tsx">const password = form.watch("password");
+
+const strength = useComputed(() =&gt; {
+  const v = password.value ?? "";
+  const score = [/[a-z]/, /[A-Z]/, /\d/, /[^\w]/].filter((r) =&gt; r.test(v)).length;
+  return v.length &lt; 8 ? "weak" : score &gt;= 3 ? "strong" : "medium";
+});
+
+return (
+  &lt;&gt;
+    &lt;input type="password" {...form.register("password")} /&gt;
+    &lt;span class={strength}&gt;Strength: {strength}&lt;/span&gt;
+  &lt;/&gt;
+);</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label"
+              >Conditional rendering without re-rendering</span
+            >
+            <p>
+              To show or hide a block based on a value, use
+              <code>&lt;Show&gt;</code> from
+              <code>@preact/signals/utils</code> instead of a ternary that reads
+              <code>.value</code>:
+            </p>
+            <div class="snippet">
+              <div class="snippet-head">
+                <span class="snippet-lang">tsx</span>
+              </div>
+              <pre><code data-lang="tsx">import { Show } from "@preact/signals/utils";
+
+const wantsInvoice = form.watch("wantsInvoice");
+
+&lt;Show when={wantsInvoice}&gt;
+  {() =&gt; &lt;input {...form.register("vatNumber", { required: "VAT number required" })} /&gt;}
+&lt;/Show&gt;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="writing">
+          <h2>
+            Writing values<a
+              class="anchor"
+              href="#writing"
+              aria-label="Link to Writing values"
+              >#</a
+            >
+          </h2>
+          <div class="note warn">
+            <span class="note-label">Different from react-hook-form</span>
+            <p>
+              In react-hook-form, <code>setValue</code> writes
+              <strong>one field</strong>. Here that method is
+              <code>setFieldValue</code>, and <code>setValue</code> replaces the
+              <strong>whole model</strong>. This is the single most common
+              porting mistake.
+            </p>
+          </div>
+
+          <h3 id="set-field-value">
+            setFieldValue<a
+              class="anchor"
+              href="#set-field-value"
+              aria-label="Link to setFieldValue"
+              >#</a
+            >
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">form.setFieldValue("email", "hi@example.com");
+form.setFieldValue("profile.address.city", "Kyiv", { shouldValidate: true, shouldDirty: true });
+form.setFieldValue("items.2.qty", 5, { shouldTouch: true });</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>Effect</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>shouldValidate</code></td>
+                  <td>Validate this field right after writing.</td>
+                </tr>
+                <tr>
+                  <td><code>shouldDirty</code></td>
+                  <td>
+                    Reserved for parity — dirtiness here is
+                    <em>derived</em> (value ≠ default), so a write that
+                    genuinely differs is dirty either way.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>shouldTouch</code></td>
+                  <td>
+                    Mark the field touched, as if the user had blurred it.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The write goes into the signal <em>and</em> is pushed into any
+            attached elements, so checkboxes, radios and multi-selects follow
+            along.
+          </p>
+
+          <h3 id="set-value">
+            setValue<a
+              class="anchor"
+              href="#set-value"
+              aria-label="Link to setValue"
+              >#</a
+            >
+          </h3>
+          <p>
+            <code>setValue(values, options?)</code> swaps the entire model out.
+            It is a wholesale replacement, not a merge:
+          </p>
+          <ul>
+            <li>
+              Paths missing from <code>values</code> become
+              <code>undefined</code>.
+            </li>
+            <li>
+              Array fields with no entry collapse to <code>[]</code>, and stale
+              <code>items.N.*</code> child nodes are dropped.
+            </li>
+            <li>
+              Paths that were never registered as fields are
+              <strong>kept</strong> in the model and still submitted.
+            </li>
+            <li>
+              <code>defaultValues</code> is untouched — so the form goes
+              <strong>dirty</strong>. This is not a reset.
+            </li>
+          </ul>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">ts</span
+              ><span class="snippet-note"
+                >Merge deliberately, if a merge is what you want</span
+              >
+            </div>
+            <pre><code data-lang="ts">// ❌ wipes every field not present in the patch
+form.setValue({ email: "new@example.com" });
+
+// ✅ explicit merge over the current snapshot
+form.setValue({ ...form.getValues(), email: "new@example.com" });
+
+// ✅ or write the one field
+form.setFieldValue("email", "new@example.com");</code></pre>
+          </div>
+
+          <h3 id="reset">
+            reset &amp; resetField<a
+              class="anchor"
+              href="#reset"
+              aria-label="Link to reset and resetField"
+              >#</a
+            >
+          </h3>
+          <p>
+            <code>reset(values?, options?)</code> restores the model to
+            <code>defaultValues</code> — or to <code>values</code>, which then
+            <strong>becomes</strong> the new baseline that
+            <code>isDirty</code> compares against. It also clears errors and
+            touched state, resets the submit flags, aborts in-flight
+            validations, and realigns every field array.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">form.reset();                                  // back to the original defaults, pristine
+form.reset(serverData);                        // adopt server data as the new baseline
+form.reset(serverData, { keepDirty: true });   // background refetch, keep unsaved edits
+form.reset(undefined, { keepValues: true });   // clear errors/touched, keep what's typed
+form.reset(form.getValues());                  // "saved!" — current values become pristine</code></pre>
+          </div>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                keepValues<span class="opt-type">boolean</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Leave the values alone; only the flags, errors and touched
+                  state are cleared. The classic "the save succeeded, now mark
+                  it clean" move — though
+                  <code>reset(form.getValues())</code> is usually what you
+                  actually want, since that moves the baseline too.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                keepDirty<span class="opt-type">boolean</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Preserve in-progress edits <em>through</em> the reset: every
+                  field dirty against the <strong>old</strong> defaults keeps
+                  its current value, while clean fields adopt the new ones. Kept
+                  fields stay dirty against the new baseline.
+                </p>
+                <p>
+                  This includes field arrays: structural changes and item edits
+                  survive, except edits to items the new defaults no longer
+                  contain.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                keepErrors<span class="opt-type">boolean</span>
+              </div>
+              <div class="opt-body">
+                <p>Leave existing error messages on screen.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                keepTouched<span class="opt-type">boolean</span>
+              </div>
+              <div class="opt-body">
+                <p>Leave <code>touchedFields</code> as it is.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                keepIsSubmitted / keepSubmitCount<span class="opt-type"
+                  >boolean</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Keep <code>isSubmitted</code> / <code>submitCount</code>. Note
+                  that <code>isSubmitted</code> also governs
+                  <a href="#validation-timing">re-validation timing</a>, so
+                  keeping it keeps the form in "already submitted" mode.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Load-then-populate, the common async case</span
+              >
+            </div>
+            <pre><code data-lang="tsx">const form = useForm&lt;Profile&gt;({ defaultValues: { name: "", email: "" } });
+
+useEffect(() =&gt; {
+  let cancelled = false;
+  api.getProfile().then((profile) =&gt; {
+    // The fetched profile becomes the pristine baseline, so `isDirty`
+    // now means "the user changed something since it loaded".
+    if (!cancelled) form.reset(profile);
+  });
+  return () =&gt; { cancelled = true; };
+}, []);</code></pre>
+          </div>
+          <p>
+            <code>resetField(name)</code> is the single-field version: restore
+            that field to its default, clear its error, un-touch it, abort its
+            pending validation. It leaves the rest of the form alone.
+          </p>
+          <div class="note">
+            <span class="note-label">Field array ids are regenerated</span>
+            <p>
+              <code>reset</code> re-creates the child field nodes of every
+              array, so <code>useFieldArray</code> mints fresh <code>id</code>s.
+              Never persist those ids outside the form — they identify a row for
+              <code>&lt;For&gt;</code>, nothing more.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="form-state">
+          <h2>
+            Form state<a
+              class="anchor"
+              href="#form-state"
+              aria-label="Link to Form state"
+              >#</a
+            >
+          </h2>
+          <p>
+            Every property of <code>form.formState</code> is a signal. Drop them
+            into JSX directly.
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                errors<span class="opt-type"
+                  >ReadonlySignal&lt;FieldErrors&lt;Values&gt;&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  A nested tree mirroring the model's shape:
+                  <code>errors.value.profile?.email?.message</code>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                isDirty<span class="opt-type"
+                  >ReadonlySignal&lt;boolean&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  True when at least one field differs from its default. Fully
+                  derived — edit a field back to its original value and the form
+                  is clean again, automatically.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                isValid<span class="opt-type"
+                  >ReadonlySignal&lt;boolean&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  True when no registered field currently holds an error. This
+                  is <em>"nothing has failed yet"</em>, not
+                  <em>"everything has passed"</em> — a pristine form with
+                  <code>mode: "onSubmit"</code> reports <code>true</code> before
+                  anything ran. Call <code>trigger()</code> if you need a
+                  verdict.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                isValidating<span class="opt-type"
+                  >ReadonlySignal&lt;boolean&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  True while any field has an async validation in flight — the
+                  hook for a spinner next to an availability check.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                isSubmitting<span class="opt-type"
+                  >ReadonlySignal&lt;boolean&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  True from the moment <code>handleSubmit</code>'s handler
+                  starts until your async <code>onValid</code> settles.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                isSubmitted<span class="opt-type"
+                  >ReadonlySignal&lt;boolean&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  True after the first submit attempt, valid or not. Cleared by
+                  <code>reset</code> unless <code>keepIsSubmitted</code>. Also
+                  flips validation over to <code>reValidateMode</code>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                isSubmitSuccessful<span class="opt-type"
+                  >ReadonlySignal&lt;boolean&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  True only after a submit that passed validation
+                  <em>and</em> whose handler resolved without throwing.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                submitCount<span class="opt-type"
+                  >ReadonlySignal&lt;number&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>How many attempts have been made.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                dirtyFields / touchedFields<span class="opt-type"
+                  >ReadonlySignal&lt;Set&lt;string&gt;&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Sets of field names, not nested objects —
+                  <code>dirtyFields.value.has("profile.city")</code>. Handy for
+                  sending only what changed.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                defaultValues<span class="opt-type"
+                  >ReadonlySignal&lt;Partial&lt;Values&gt;&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  The current baseline, which <code>reset(values)</code> moves.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                shared<span class="opt-type"
+                  >Signal&lt;{ [key: string]: any }&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  <strong>Writable</strong> scratch signal the library never
+                  touches. See <a href="#shared">below</a>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >A submit bar wired entirely with signals</span
+              >
+            </div>
+            <pre><code data-lang="tsx">import { useComputed } from "@preact/signals";
+
+const { isDirty, isSubmitting, isValidating, submitCount } = form.formState;
+const busy = useComputed(() =&gt; isSubmitting.value || isValidating.value);
+const canSave = useComputed(() =&gt; isDirty.value &amp;&amp; !busy.value);
+
+return (
+  &lt;div class="bar"&gt;
+    &lt;button disabled={useComputed(() =&gt; !canSave.value)}&gt;Save&lt;/button&gt;
+    &lt;button type="button" disabled={useComputed(() =&gt; !isDirty.value)} onClick={() =&gt; form.reset()}&gt;
+      Discard
+    &lt;/button&gt;
+    &lt;Show when={isDirty}&gt;{() =&gt; &lt;span&gt;Unsaved changes&lt;/span&gt;}&lt;/Show&gt;
+    &lt;span&gt;Attempts: {submitCount}&lt;/span&gt;
+  &lt;/div&gt;
+);</code></pre>
+          </div>
+          <p>Sending only what the user actually changed:</p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const onSubmit = form.handleSubmit(async (values) =&gt; {
+  const changed = form.formState.dirtyFields.peek();
+  const patch = Object.fromEntries(
+    [...changed].map((name) =&gt; [name, form.getValues(name as any)]),
+  );
+  await api.patch(patch);
+  form.reset(values); // the saved values are the new pristine baseline
+});</code></pre>
+          </div>
+
+          <h3 id="field-state">
+            getFieldState<a
+              class="anchor"
+              href="#field-state"
+              aria-label="Link to getFieldState"
+              >#</a
+            >
+          </h3>
+          <p>
+            <code>getFieldState(name)</code> returns five signals scoped to one
+            field:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Type</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>error</code></td>
+                  <td>
+                    <code>ReadonlySignal&lt;FieldError | undefined&gt;</code>
+                  </td>
+                  <td><code>{ type, message, types? }</code></td>
+                </tr>
+                <tr>
+                  <td><code>isDirty</code></td>
+                  <td><code>ReadonlySignal&lt;boolean&gt;</code></td>
+                  <td>Differs from its default</td>
+                </tr>
+                <tr>
+                  <td><code>isTouched</code></td>
+                  <td><code>ReadonlySignal&lt;boolean&gt;</code></td>
+                  <td>Has been blurred</td>
+                </tr>
+                <tr>
+                  <td><code>isValidating</code></td>
+                  <td><code>ReadonlySignal&lt;boolean&gt;</code></td>
+                  <td>Async validation in flight</td>
+                </tr>
+                <tr>
+                  <td><code>invalid</code></td>
+                  <td><code>ReadonlySignal&lt;boolean&gt;</code></td>
+                  <td><code>error !== undefined</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="showing-errors">
+            Showing errors<a
+              class="anchor"
+              href="#showing-errors"
+              aria-label="Link to Showing errors"
+              >#</a
+            >
+          </h3>
+          <p>
+            Build one small component and reuse it for every field. Because it
+            renders signals, it mounts once and never runs again.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >The reusable field row you will write once per project</span
+              >
+            </div>
+            <pre><code data-lang="tsx">import { useComputed } from "@preact/signals";
+import type { FormControl, FieldPath, FieldValues } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+export function FieldRow&lt;V extends FieldValues&gt;(props: {
+  form: FormControl&lt;V&gt;;
+  name: FieldPath&lt;V&gt;;
+  label: string;
+  children: preact.ComponentChildren;
+}) {
+  const state = props.form.getFieldState(props.name);
+  const message = useComputed(() =&gt; state.error.value?.message ?? "");
+  const invalid = useComputed(() =&gt; (state.error.value ? "true" : "false"));
+
+  return (
+    &lt;div class="row"&gt;
+      &lt;label for={props.name}&gt;{props.label}&lt;/label&gt;
+      {props.children}
+      &lt;span class="error" role="alert" aria-hidden={useComputed(() =&gt; (state.error.value ? "false" : "true"))}&gt;
+        {message}
+      &lt;/span&gt;
+    &lt;/div&gt;
+  );
+}
+
+// usage
+&lt;FieldRow form={form} name="email" label="Email"&gt;
+  &lt;input id="email" {...form.register("email", { required: "Required" })} /&gt;
+&lt;/FieldRow&gt;</code></pre>
+          </div>
+          <p>
+            With <code>criteriaMode: "all"</code> you can list every failing
+            rule at once:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const messages = useComputed(() =&gt; {
+  const types = form.getFieldState("password").error.value?.types;
+  return types ? Object.values(types).filter((m) =&gt; typeof m === "string") : [];
+});
+
+&lt;ul&gt;&lt;For each={messages}&gt;{(m) =&gt; &lt;li&gt;{m}&lt;/li&gt;}&lt;/For&gt;&lt;/ul&gt;</code></pre>
+          </div>
+          <p>Or summarise the whole form in one place:</p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >An error summary that focuses the offending field</span
+              >
+            </div>
+            <pre><code data-lang="tsx">const summary = useComputed(() =&gt; {
+  const flat: Array&lt;{ name: string; message: string }&gt; = [];
+  const walk = (node: any, prefix: string) =&gt; {
+    for (const [key, value] of Object.entries(node ?? {})) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      if (value &amp;&amp; typeof value === "object" &amp;&amp; "type" in value) {
+        flat.push({ name: path, message: (value as any).message ?? "Invalid" });
+      } else if (value &amp;&amp; typeof value === "object") {
+        walk(value, path);
+      }
+    }
+  };
+  walk(form.formState.errors.value, "");
+  return flat;
+});
+
+&lt;For each={summary}&gt;
+  {(e) =&gt; (
+    &lt;li&gt;&lt;button type="button" onClick={() =&gt; form.setFocus(e.name as any)}&gt;{e.message}&lt;/button&gt;&lt;/li&gt;
+  )}
+&lt;/For&gt;</code></pre>
+          </div>
+
+          <h3 id="shared">
+            shared<a class="anchor" href="#shared" aria-label="Link to shared"
+              >#</a
+            >
+          </h3>
+          <p>
+            <code>formState.shared</code> is a writable signal the library never
+            reads or writes. It exists so distant parts of a form that already
+            hold the control can exchange ad-hoc state without a second context.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >A wizard step, shared without extra plumbing</span
+              >
+            </div>
+            <pre><code data-lang="tsx">form.formState.shared.value = { step: 1, currency: "UAH" };
+
+// anywhere that has the control:
+const step = useComputed(() =&gt; form.formState.shared.value?.step ?? 1);
+
+&lt;Show when={useComputed(() =&gt; step.value === 2)}&gt;
+  {() =&gt; &lt;BillingFields form={form} /&gt;}
+&lt;/Show&gt;
+
+// and a validator can read it too:
+form.register("vatNumber", {
+  validate: (v) =&gt; form.formState.shared.peek()?.currency !== "EUR" || !!v || "VAT required in the EU",
+});</code></pre>
+          </div>
+        </section>
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="validation">
+          <p class="eyebrow">Validation</p>
+          <h2>
+            Validation<a
+              class="anchor"
+              href="#validation"
+              aria-label="Link to Validation"
+              >#</a
+            >
+          </h2>
+          <p>
+            Two mutually exclusive strategies:
+            <strong>per-field rules</strong> passed to <code>register</code>, or
+            a <strong>schema resolver</strong> covering the whole model.
+            Configuring a resolver switches the built-in rules off completely.
+          </p>
+
+          <h3 id="built-in-rules">
+            Built-in rules<a
+              class="anchor"
+              href="#built-in-rules"
+              aria-label="Link to Built-in rules"
+              >#</a
+            >
+          </h3>
+          <p>
+            Every rule accepts either a bare value or a
+            <code>{ value, message }</code> pair. Without a message,
+            <code>error.message</code> is <code>""</code> and only
+            <code>error.type</code> tells you what failed.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rule</th>
+                  <th>Type</th>
+                  <th>Applies to</th>
+                  <th>Fails when</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>required</code></td>
+                  <td><code>boolean | string | { value, message }</code></td>
+                  <td>any</td>
+                  <td>
+                    value is <code>undefined</code>, <code>null</code>,
+                    <code>""</code>, <code>false</code>, or <code>[]</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>minLength</code></td>
+                  <td><code>number | { value, message }</code></td>
+                  <td>strings</td>
+                  <td><code>value.length &lt; n</code></td>
+                </tr>
+                <tr>
+                  <td><code>maxLength</code></td>
+                  <td><code>number | { value, message }</code></td>
+                  <td>strings</td>
+                  <td><code>value.length &gt; n</code></td>
+                </tr>
+                <tr>
+                  <td><code>pattern</code></td>
+                  <td><code>RegExp | { value, message }</code></td>
+                  <td>strings</td>
+                  <td><code>!regex.test(value)</code></td>
+                </tr>
+                <tr>
+                  <td><code>min</code></td>
+                  <td><code>number | string | { value, message }</code></td>
+                  <td>numbers, dates, numeric strings</td>
+                  <td>value below the bound</td>
+                </tr>
+                <tr>
+                  <td><code>max</code></td>
+                  <td><code>number | string | { value, message }</code></td>
+                  <td>numbers, dates, numeric strings</td>
+                  <td>value above the bound</td>
+                </tr>
+                <tr>
+                  <td><code>validate</code></td>
+                  <td><code>fn | Record&lt;string, fn&gt;</code></td>
+                  <td>any</td>
+                  <td>returns <code>false</code> or a string</td>
+                </tr>
+                <tr>
+                  <td><code>deps</code></td>
+                  <td><code>path | path[]</code></td>
+                  <td>—</td>
+                  <td>re-validates other fields</td>
+                </tr>
+                <tr>
+                  <td><code>disabled</code></td>
+                  <td><code>boolean</code></td>
+                  <td>—</td>
+                  <td>skips validation entirely</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Bare values and message pairs, side by side</span
+              >
+            </div>
+            <pre><code data-lang="tsx">form.register("email", {
+  required: "Email is required",                                  // string ⇒ the message
+  pattern: { value: /^[^@\s]+@[^@\s]+\.\w+$/, message: "Invalid email" },
+  maxLength: { value: 254, message: "Too long" },
+});
+
+form.register("age", {
+  valueAsNumber: true,
+  required: true,                                                 // message will be ""
+  min: { value: 18, message: "Must be 18 or older" },
+  max: { value: 120, message: "Really?" },
+});
+
+form.register("bornAt", {
+  valueAsDate: true,
+  min: { value: "1900-01-01", message: "Before recorded history" },
+  max: { value: new Date().toISOString().slice(0, 10), message: "No time travellers" },
+});</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Rule evaluation order</span>
+            <p>
+              <code>required</code> → <code>minLength</code> →
+              <code>maxLength</code> → <code>pattern</code> → <code>min</code> →
+              <code>max</code> → <code>validate</code>. Length and pattern rules
+              only run on strings; min/max only on numbers, dates and numeric
+              strings. Every rule after <code>required</code> is skipped when
+              the value is empty, so an optional field is never scolded for
+              being blank.
+            </p>
+            <p>
+              With <code>criteriaMode: "firstError"</code> (the default) the
+              chain stops at the first failure; with <code>"all"</code> it runs
+              to the end and collects everything into <code>error.types</code>.
+            </p>
+          </div>
+
+          <h3 id="custom-validators">
+            Custom validators<a
+              class="anchor"
+              href="#custom-validators"
+              aria-label="Link to Custom validators"
+              >#</a
+            >
+          </h3>
+          <p>
+            A validator receives the <strong>field value</strong>, the
+            <strong>whole model</strong>, and an <strong>AbortSignal</strong>.
+            Return <code>true</code> or <code>undefined</code> when valid;
+            return a string (or <code>false</code>) when not.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">type Validator = (
+  value: FieldValue,
+  formValues: Values,
+  signal?: AbortSignal,
+) =&gt; boolean | string | undefined | Promise&lt;boolean | string | undefined&gt;;</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Single function, and a named record</span
+              >
+            </div>
+            <pre><code data-lang="tsx">{/* one check, one message */}
+&lt;input {...form.register("confirmPassword", {
+  validate: (value, values) =&gt; value === values.password || "Passwords do not match",
+})} /&gt;
+
+{/* several named checks — the failing key becomes error.type */}
+&lt;input {...form.register("username", {
+  validate: {
+    noSpaces:  (v) =&gt; !v.includes(" ") || "No spaces allowed",
+    lowercase: (v) =&gt; v === v.toLowerCase() || "Must be lowercase",
+    notAdmin:  (v) =&gt; v !== "admin" || "Reserved name",
+    minWords:  (v) =&gt; v.length &gt;= 3 || "At least 3 characters",
+  },
+})} /&gt;</code></pre>
+          </div>
+          <p>
+            With a record, <code>error.type</code> is the key that failed —
+            which makes per-rule styling and translation straightforward:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const messages: Record&lt;string, string&gt; = {
+  required: t("field.required"),
+  noSpaces: t("username.noSpaces"),
+  lowercase: t("username.lowercase"),
+};
+const text = useComputed(() =&gt; {
+  const err = form.getFieldState("username").error.value;
+  return err ? (messages[err.type] ?? err.message ?? "") : "";
+});</code></pre>
+          </div>
+
+          <h3 id="async-validation">
+            Async validators &amp; AbortSignal<a
+              class="anchor"
+              href="#async-validation"
+              aria-label="Link to Async validators"
+              >#</a
+            >
+          </h3>
+          <p>
+            Validators may be async, and the library is
+            <strong>race-safe</strong>: when a newer run starts while an older
+            one is still in flight, the stale run's result is discarded
+            <em>and its <code>AbortSignal</code> fires</em>. Pass that signal to
+            <code>fetch</code> and the server request is genuinely cancelled,
+            not merely ignored.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Availability check with real cancellation</span
+              >
+            </div>
+            <pre><code data-lang="tsx">&lt;input {...form.register("username", {
+  required: "Pick a username",
+  minLength: { value: 3, message: "Too short" },
+  validate: async (value, _values, signal) =&gt; {
+    if (!value || value.length &lt; 3) return true;      // let the cheap rules speak first
+    const res = await fetch(`/api/username?u=${encodeURIComponent(value)}`, { signal });
+    const { taken } = await res.json();
+    return taken ? "Already taken" : true;
+  },
+})} /&gt;
+
+{/* isValidating is a signal too */}
+&lt;Show when={form.getFieldState("username").isValidating}&gt;
+  {() =&gt; &lt;span class="spinner" /&gt;}
+&lt;/Show&gt;</code></pre>
+          </div>
+          <p>
+            The signal aborts whenever the run stops mattering: a newer
+            validation started, the field was reset, its errors were cleared, it
+            was unregistered, or a field array realigned it away. A validator
+            that rejects <em>after</em> its signal aborted — exactly what
+            <code>fetch</code> does on abort — ends quietly, with no unhandled
+            rejection and no error written.
+          </p>
+          <div class="note">
+            <span class="note-label">Debouncing</span>
+            <p>
+              Cancellation is not throttling: every keystroke still starts a
+              request. Combine <code>delayError</code> (for the message) with
+              your own debounce inside the validator (for the traffic):
+            </p>
+            <div class="snippet">
+              <div class="snippet-head">
+                <span class="snippet-lang">ts</span>
+              </div>
+              <pre><code data-lang="ts">const sleep = (ms: number, signal?: AbortSignal) =&gt;
+  new Promise&lt;void&gt;((resolve, reject) =&gt; {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () =&gt; { clearTimeout(t); reject(new Error("aborted")); });
+  });
+
+validate: async (value, _values, signal) =&gt; {
+  await sleep(300, signal);        // superseded runs reject here and end quietly
+  const res = await fetch(`/api/check?u=${value}`, { signal });
+  return (await res.json()).ok || "Already taken";
+}</code></pre>
+            </div>
+          </div>
+
+          <h3 id="cross-field">
+            Cross-field validation &amp; deps<a
+              class="anchor"
+              href="#cross-field"
+              aria-label="Link to Cross-field validation"
+              >#</a
+            >
+          </h3>
+          <p>
+            A validator sees the whole model, so comparing fields is easy. The
+            subtlety is <em>when</em> the comparison re-runs: editing
+            <code>password</code> does not, by itself, re-validate
+            <code>confirmPassword</code>. That is what <code>deps</code> is for
+            — "when <strong>this</strong> field changes, re-validate
+            <strong>those</strong>".
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Without deps, the confirm error goes stale</span
+              >
+            </div>
+            <pre><code data-lang="tsx">&lt;input type="password" {...form.register("password", {
+  required: "Required",
+  minLength: { value: 8, message: "At least 8 characters" },
+  deps: ["confirmPassword"],          // ← keeps the match check honest
+})} /&gt;
+
+&lt;input type="password" {...form.register("confirmPassword", {
+  validate: (v, values) =&gt; v === values.password || "Passwords do not match",
+})} /&gt;</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >A date range, kept consistent in both directions</span
+              >
+            </div>
+            <pre><code data-lang="tsx">&lt;input type="date" {...form.register("startsAt", {
+  valueAsDate: true,
+  required: "Pick a start date",
+  deps: ["endsAt"],
+})} /&gt;
+
+&lt;input type="date" {...form.register("endsAt", {
+  valueAsDate: true,
+  deps: ["startsAt"],
+  validate: (end, values) =&gt;
+    !end || !values.startsAt || end &gt;= values.startsAt || "End must come after start",
+})} /&gt;</code></pre>
+          </div>
+          <p>Conditional requirements read the model the same way:</p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Required only when another field says so</span
+              >
+            </div>
+            <pre><code data-lang="tsx">&lt;input type="checkbox" {...form.register("needsInvoice", { deps: ["vatNumber"] })} /&gt;
+
+&lt;input {...form.register("vatNumber", {
+  validate: (v, values) =&gt; !values.needsInvoice || !!v || "VAT number is required for invoices",
+})} /&gt;</code></pre>
+          </div>
+
+          <h3 id="validation-timing">
+            When validation runs<a
+              class="anchor"
+              href="#validation-timing"
+              aria-label="Link to When validation runs"
+              >#</a
+            >
+          </h3>
+          <p>
+            Two settings decide the timing, and which one applies depends on the
+            field's history:
+          </p>
+          <ul>
+            <li>
+              <strong><code>mode</code></strong> governs a field that has
+              <em>never</em> errored, in a form that has <em>never</em> been
+              submitted.
+            </li>
+            <li>
+              <strong><code>reValidateMode</code></strong> takes over as soon as
+              the field shows an error <em>or</em> the form has been submitted
+              once.
+            </li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><code>mode</code></th>
+                  <th>Validates on change</th>
+                  <th>Validates on blur</th>
+                  <th>Feels like</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>"onSubmit"</code> <em>(default)</em></td>
+                  <td>No</td>
+                  <td>No</td>
+                  <td>Silent until you submit</td>
+                </tr>
+                <tr>
+                  <td><code>"onBlur"</code></td>
+                  <td>No</td>
+                  <td>Yes</td>
+                  <td>Checks when you leave a field</td>
+                </tr>
+                <tr>
+                  <td><code>"onChange"</code></td>
+                  <td>Yes</td>
+                  <td>No</td>
+                  <td>Immediate, can nag</td>
+                </tr>
+                <tr>
+                  <td><code>"onTouched"</code></td>
+                  <td>Only after first blur</td>
+                  <td>Yes</td>
+                  <td>Polite: quiet first, live afterwards</td>
+                </tr>
+                <tr>
+                  <td><code>"all"</code></td>
+                  <td>Yes</td>
+                  <td>Yes</td>
+                  <td>Maximally eager</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><code>reValidateMode</code></th>
+                  <th>After an error is showing, re-checks on</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>"onChange"</code> <em>(default)</em></td>
+                  <td>
+                    Every keystroke — the message clears the moment it becomes
+                    valid
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>"onBlur"</code></td>
+                  <td>Leaving the field</td>
+                </tr>
+                <tr>
+                  <td><code>"onSubmit"</code></td>
+                  <td>The next submit only</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The defaults (<code>onSubmit</code> + <code>onChange</code>) are the
+            recommended pairing for most forms: nobody is told they're wrong
+            before they've finished typing, and once they <em>are</em> told, the
+            message vanishes as soon as it stops being true. For long forms
+            where a late surprise is expensive,
+            <code>mode: "onTouched"</code> is the gentler upgrade.
+          </p>
+          <div class="note">
+            <span class="note-label">Same rules for controlled fields</span>
+            <p>
+              <code>useController</code> and
+              <code>&lt;Controller&gt;</code> route their
+              <code>onChange</code>/<code>onBlur</code> through the exact same
+              decision logic, so a third-party component validates on identical
+              timing to a native input.
+            </p>
+          </div>
+
+          <h3 id="manual-validation">
+            Manual control<a
+              class="anchor"
+              href="#manual-validation"
+              aria-label="Link to Manual control"
+              >#</a
+            >
+          </h3>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                trigger<span class="opt-type"
+                  >(name?) =&gt; Promise&lt;boolean&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Validate on demand: one path, several paths, or every
+                  registered field when called bare. Resolves to whether
+                  everything passed.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                setError<span class="opt-type"
+                  >(name, { type, message }) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Write an error yourself — server-side failures, mostly.
+                  Bypasses <code>delayError</code>, and is cleared by the next
+                  validation run of that field.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                clearErrors<span class="opt-type">(name?) =&gt; void</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Clear one, several, or all errors — and abort in-flight
+                  validations, so a late result cannot resurrect the message you
+                  just removed.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                setFocus<span class="opt-type">(name) =&gt; void</span>
+              </div>
+              <div class="opt-body">
+                <p>Focus the field's first attached element.</p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Wizard: validate one step before advancing</span
+              >
+            </div>
+            <pre><code data-lang="tsx">async function nextStep() {
+  const ok = await form.trigger(["firstName", "lastName", "email"]);
+  if (!ok) {
+    form.setFocus("firstName");
+    return;
+  }
+  form.formState.shared.value = { ...form.formState.shared.peek(), step: 2 };
+}</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note">Mapping a 422 back onto fields</span>
+            </div>
+            <pre><code data-lang="tsx">const onSubmit = form.handleSubmit(async (values) =&gt; {
+  try {
+    await api.register(values);
+    form.reset(values);
+  } catch (err) {
+    if (err.status === 422) {
+      // { email: "Already registered", username: "Reserved" }
+      for (const [name, message] of Object.entries(err.fields)) {
+        form.setError(name as any, { type: "server", message: String(message) });
+      }
+      form.setFocus(Object.keys(err.fields)[0] as any);
+    } else {
+      form.setError("root" as any, { type: "server", message: "Something went wrong" });
+    }
+  }
+});</code></pre>
+          </div>
+          <div class="note warn">
+            <span class="note-label">Server errors are transient</span>
+            <p>
+              An error set with <code>setError</code> lives in the same slot as
+              a validation error, so the next run for that field overwrites it.
+              With the default <code>reValidateMode: "onChange"</code>, a server
+              message disappears as soon as the user edits the field — usually
+              the behaviour you want, but worth knowing before you go looking
+              for the bug.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="resolvers">
+          <h2>
+            Schema resolvers<a
+              class="anchor"
+              href="#resolvers"
+              aria-label="Link to Schema resolvers"
+              >#</a
+            >
+          </h2>
+          <p>
+            A resolver validates the
+            <strong>whole model at once</strong> against a schema. Each adapter
+            lives behind its own entry point, so the schema library never lands
+            in a bundle that doesn't use it.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note">Zod</span>
+            </div>
+            <pre><code data-lang="tsx">import { useForm } from "@dmytromykhailiuk/preact-signal-hook-forms";
+import { zodResolver } from "@dmytromykhailiuk/preact-signal-hook-forms/resolvers/zod";
+import { z } from "zod";
+
+const schema = z.object({
+  email: z.string().email("Invalid email"),
+  age: z.number().min(18, "Must be 18 or older"),
+  profile: z.object({ city: z.string().min(1, "Required") }),
+  tags: z.array(z.string()).min(1, "Pick at least one"),
+});
+
+type Values = z.infer&lt;typeof schema&gt;;
+
+const form = useForm&lt;Values&gt;({
+  resolver: zodResolver(schema),
+  defaultValues: { email: "", age: 0, profile: { city: "" }, tags: [] },
+  mode: "onBlur",
+});</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note">Valibot and Yup, same shape</span>
+            </div>
+            <pre><code data-lang="tsx">import { valibotResolver } from "@dmytromykhailiuk/preact-signal-hook-forms/resolvers/valibot";
+import * as v from "valibot";
+
+const schema = v.object({ email: v.pipe(v.string(), v.email("Invalid email")) });
+const form = useForm({ resolver: valibotResolver(schema) });
+
+// ──────────────────────────────────────────────────────────────
+
+import { yupResolver } from "@dmytromykhailiuk/preact-signal-hook-forms/resolvers/yup";
+import * as yup from "yup";
+
+const schema = yup.object({ email: yup.string().email("Invalid email").required("Required") });
+const form = useForm({ resolver: yupResolver(schema) });</code></pre>
+          </div>
+          <div class="note warn">
+            <span class="note-label"
+              >A resolver replaces the built-in rules</span
+            >
+            <p>
+              With a resolver configured, <code>required</code>,
+              <code>pattern</code>, <code>validate</code> and the rest are
+              <strong>not evaluated</strong>. Keep passing
+              <code>valueAsNumber</code> / <code>valueAsDate</code> /
+              <code>setValueAs</code> though — those are value transforms, not
+              validation, and the schema needs the model in the right shape.
+            </p>
+            <div class="snippet">
+              <div class="snippet-head">
+                <span class="snippet-lang">tsx</span>
+              </div>
+              <pre><code data-lang="tsx">{/* z.number() would reject the string "42" — the transform is still required */}
+&lt;input type="number" {...form.register("age", { valueAsNumber: true })} /&gt;</code></pre>
+            </div>
+          </div>
+          <p>
+            Nested paths and array indices come back mapped onto the matching
+            fields — a Zod issue at <code>["items", 2, "qty"]</code> becomes the
+            error for <code>items.2.qty</code>. When several issues target the
+            same path, the first one wins.
+          </p>
+
+          <h4>Writing your own resolver</h4>
+          <p>
+            A resolver is just a function. The second argument is an
+            <code>AbortSignal</code> that fires when a newer run supersedes this
+            one — honour it for async work.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">import type { Resolver } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+const serverResolver: Resolver&lt;Values&gt; = async (values, signal) =&gt; {
+  const res = await fetch("/api/validate", {
+    method: "POST",
+    body: JSON.stringify(values),
+    signal,
+  });
+  const issues: Array&lt;{ path: string; message: string }&gt; = await res.json();
+
+  if (!issues.length) return { values, errors: {} };
+
+  const errors: any = {};
+  for (const issue of issues) {
+    // build the nested shape: "profile.city" → errors.profile.city
+    const parts = issue.path.split(".");
+    let cursor = errors;
+    for (const part of parts.slice(0, -1)) cursor = cursor[part] ??= {};
+    cursor[parts.at(-1)!] = { type: "server", message: issue.message };
+  }
+  return { values: {}, errors };
+};</code></pre>
+          </div>
+          <p>
+            The contract: return <code>{ values, errors }</code>, where
+            <code>errors</code> is a nested tree of
+            <code>{ type, message }</code> leaves mirroring the model's shape,
+            and <code>values</code> is the parsed model (or <code>{}</code> when
+            invalid).
+          </p>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="submitting">
+          <h2>
+            Submitting<a
+              class="anchor"
+              href="#submitting"
+              aria-label="Link to Submitting"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>handleSubmit(onValid, onInvalid?)</code> returns an event
+            handler. It prevents the browser default, sets
+            <code>isSubmitting</code>, validates
+            <strong>every registered field</strong>, then branches.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const onSubmit = form.handleSubmit(
+  async (values, event) =&gt; {
+    await api.save(values);           // isSubmitting stays true until this settles
+  },
+  (errors, event) =&gt; {
+    console.warn("blocked by", errors);
+    analytics.track("form_invalid", { fields: Object.keys(errors) });
+  },
+);
+
+&lt;form onSubmit={onSubmit} noValidate&gt;…&lt;/form&gt;</code></pre>
+          </div>
+          <p>The exact sequence, in order:</p>
+          <ol>
+            <li><code>event.preventDefault()</code>.</li>
+            <li>
+              <code>isSubmitting</code> → <code>true</code>,
+              <code>isSubmitSuccessful</code> → <code>false</code>.
+            </li>
+            <li>Validate every registered field (or run the resolver once).</li>
+            <li>
+              <code>isSubmitted</code> → <code>true</code>,
+              <code>submitCount</code> incremented — regardless of the outcome.
+            </li>
+            <li>
+              Valid → <code>await onValid(values, event)</code>, then
+              <code>isSubmitSuccessful</code> → <code>true</code>.
+            </li>
+            <li>
+              Invalid → focus the first errored field (unless
+              <code>shouldFocusError: false</code>), then
+              <code>await onInvalid?.(errors, event)</code>.
+            </li>
+            <li>
+              <code>isSubmitting</code> → <code>false</code>, in a
+              <code>finally</code> — it always clears, even if your handler
+              throws.
+            </li>
+          </ol>
+          <div class="note">
+            <span class="note-label">A throwing handler</span>
+            <p>
+              If <code>onValid</code> rejects,
+              <code>isSubmitSuccessful</code> stays <code>false</code> and the
+              rejection propagates to the caller. Catch inside the handler if
+              you want to turn a failure into <code>setError</code> — see
+              <a href="#manual-validation">manual control</a> — otherwise attach
+              a <code>.catch()</code> where you call it.
+            </p>
+          </div>
+          <p>
+            <code>handleSubmit</code> works without a
+            <code>&lt;form&gt;</code> element too — it accepts no event at all,
+            which is what you want for a modal footer button or a programmatic
+            save:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const save = form.handleSubmit((values) =&gt; api.save(values));
+
+&lt;button type="button" onClick={() =&gt; save()} disabled={form.formState.isSubmitting}&gt;
+  Save
+&lt;/button&gt;
+
+{/* also fine: autosave on a timer */}
+useSignalEffect(() =&gt; {
+  if (!form.formState.isDirty.value) return;
+  const t = setTimeout(() =&gt; void save(), 5000);
+  return () =&gt; clearTimeout(t);
+});</code></pre>
+          </div>
+          <div class="note warn">
+            <span class="note-label">Disabled fields and validation</span>
+            <p>
+              A field registered with <code>disabled: true</code> is skipped by
+              validation entirely — but its value still appears in
+              <code>getValues()</code> and in the submitted payload. To keep a
+              value out of the payload, <code>unregister</code> it with
+              <code>shouldUnregister: true</code> on the form.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="components">
+          <p class="eyebrow">Declarative API</p>
+          <h2>
+            Components<a
+              class="anchor"
+              href="#components"
+              aria-label="Link to Components"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>register</code> covers native inputs. These four components
+            cover the rest: a form wrapper, a declarative field, a bridge to
+            controlled third-party components, and a context provider.
+          </p>
+
+          <h3 id="form-component">
+            &lt;Form&gt;<a
+              class="anchor"
+              href="#form-component"
+              aria-label="Link to Form"
+              >#</a
+            >
+          </h3>
+          <p>
+            An optional <code>&lt;form&gt;</code> wrapper that wires
+            <code>handleSubmit</code>, sets <code>noValidate</code>, and shares
+            the control through context so descendants need no prop drilling.
+            Any other <code>&lt;form&gt;</code> attribute passes through.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { Form, Field } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+&lt;Form
+  control={form.control}
+  onSubmit={(values) =&gt; api.save(values)}
+  onInvalid={(errors) =&gt; console.warn(errors)}
+  class="stack"
+  autocomplete="off"
+&gt;
+  &lt;Field name="email" as="input" type="email" rules={{ required: "Required" }} /&gt;
+  &lt;Field name="bio" as="textarea" rows={4} /&gt;
+  &lt;button&gt;Save&lt;/button&gt;
+&lt;/Form&gt;</code></pre>
+          </div>
+
+          <h3 id="field-component">
+            &lt;Field&gt;<a
+              class="anchor"
+              href="#field-component"
+              aria-label="Link to Field"
+              >#</a
+            >
+          </h3>
+          <p>
+            Declarative <code>register</code>. It takes the control from its
+            <code>control</code> prop or from a surrounding
+            <code>&lt;Form&gt;</code> / <code>&lt;FormProvider&gt;</code>, and
+            supports two styles.
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                name<span class="opt-type">FieldPath&lt;Values&gt;</span>
+              </div>
+              <div class="opt-body">
+                <p>The dot-path, autocompleted and type-checked.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                control<span class="opt-type">FormControl&lt;Values&gt;</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Optional when a provider is above. Without either,
+                  <code>&lt;Field&gt;</code> throws with a message telling you
+                  which is missing.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                rules<span class="opt-type">RegisterOptions</span>
+              </div>
+              <div class="opt-body">
+                <p>Exactly the second argument of <code>register</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                as<span class="opt-type"
+                  >"input" | "textarea" | "select" — default "input"</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Element to render in auto-binding mode. Ignored when children
+                  is a function.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                children<span class="opt-type"
+                  >render-prop | ComponentChildren</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  A function gets <code>{ field, fieldState, formState }</code>.
+                  Anything else is rendered inside the auto-bound element —
+                  <code>&lt;option&gt;</code>s, typically.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">…rest<span class="opt-type">any</span></div>
+              <div class="opt-body">
+                <p>
+                  Every other prop is forwarded to the element:
+                  <code>type</code>, <code>placeholder</code>,
+                  <code>class</code>, <code>rows</code>, ARIA attributes.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Auto-binding, then the render prop</span
+              >
+            </div>
+            <pre><code data-lang="tsx">{/* auto-binding — the element is created for you */}
+&lt;Field name="email" as="input" type="email" placeholder="you@example.com"
+       rules={{ required: "Required" }} /&gt;
+
+&lt;Field name="plan" as="select"&gt;
+  &lt;option value="free"&gt;Free&lt;/option&gt;
+  &lt;option value="pro"&gt;Pro&lt;/option&gt;
+&lt;/Field&gt;
+
+{/* render prop — full control over the markup, plus the field's state */}
+&lt;Field name="email" rules={{ required: "Required" }}&gt;
+  {({ field, fieldState }) =&gt; (
+    &lt;label class="row"&gt;
+      &lt;span&gt;Email&lt;/span&gt;
+      &lt;input {...field} type="email" aria-invalid={useComputed(() =&gt; String(!!fieldState.error.value))} /&gt;
+      &lt;em&gt;{useComputed(() =&gt; fieldState.error.value?.message ?? "")}&lt;/em&gt;
+    &lt;/label&gt;
+  )}
+&lt;/Field&gt;</code></pre>
+          </div>
+
+          <h3 id="controller">
+            &lt;Controller&gt;<a
+              class="anchor"
+              href="#controller"
+              aria-label="Link to Controller"
+              >#</a
+            >
+          </h3>
+          <p>
+            For components that can't take a spread of DOM props — a date
+            picker, a rich text editor, a design-system
+            <code>&lt;Select&gt;</code>. It hands you a
+            <code>field</code> object whose <code>value</code> is a
+            <strong>signal</strong>, plus <code>onChange</code>,
+            <code>onBlur</code> and <code>ref</code>.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { Controller } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+&lt;Controller
+  control={form.control}
+  name="color"
+  rules={{ required: "Pick a colour" }}
+  defaultValue="#5B4BD6"
+  render={({ field, fieldState }) =&gt; (
+    &lt;&gt;
+      {/* .value.value unwraps the signal — a plain value for a plain component */}
+      &lt;ColorPicker
+        value={field.value.value}
+        onChange={field.onChange}
+        onBlur={field.onBlur}
+      /&gt;
+      &lt;span&gt;{useComputed(() =&gt; fieldState.error.value?.message ?? "")}&lt;/span&gt;
+    &lt;/&gt;
+  )}
+/&gt;</code></pre>
+          </div>
+          <p>
+            <code>field.onChange</code> accepts either a raw value or an
+            <code>Event</code> (it reads <code>event.target.value</code> when it
+            sees one), marks the field dirty, and applies the same
+            validate-on-change rules as a native input.
+            <code>field.onBlur</code> marks it touched and validates per the
+            blur rules.
+          </p>
+          <div class="note warn">
+            <span class="note-label">The one place a re-render can appear</span>
+            <p>
+              Reading <code>field.value.value</code> inside
+              <code>render</code> subscribes that render function — so this
+              component (and only this component) re-renders on each change.
+              That is the price of adapting a component that wants a plain
+              value.
+            </p>
+            <p>
+              If the third-party component accepts a signal, or you can bind
+              through an attribute, pass <code>field.value</code> itself and the
+              re-render disappears:
+            </p>
+            <div class="snippet">
+              <div class="snippet-head">
+                <span class="snippet-lang">tsx</span>
+              </div>
+              <pre><code data-lang="tsx">render={({ field }) =&gt; (
+  &lt;input value={field.value} onInput={field.onChange} onBlur={field.onBlur} ref={field.ref} /&gt;
+)}</code></pre>
+            </div>
+          </div>
+
+          <h3 id="form-provider">
+            &lt;FormProvider&gt; &amp; useFormContext<a
+              class="anchor"
+              href="#form-provider"
+              aria-label="Link to FormProvider"
+              >#</a
+            >
+          </h3>
+          <p>
+            Share one control with an arbitrarily deep tree.
+            <code>&lt;Form&gt;</code> already provides it;
+            <code>&lt;FormProvider&gt;</code> is for when you don't want the
+            <code>&lt;form&gt;</code> element.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { FormProvider, useFormContext } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+function Checkout() {
+  const form = useForm&lt;CheckoutValues&gt;({ defaultValues });
+  return (
+    &lt;FormProvider control={form.control}&gt;
+      &lt;AddressSection /&gt;
+      &lt;PaymentSection /&gt;
+    &lt;/FormProvider&gt;
+  );
+}
+
+function AddressSection() {
+  // typed by you — context cannot infer the model
+  const form = useFormContext&lt;CheckoutValues&gt;();
+  return (
+    &lt;fieldset&gt;
+      &lt;input {...form.register("address.street", { required: "Required" })} /&gt;
+      &lt;input {...form.register("address.city", { required: "Required" })} /&gt;
+    &lt;/fieldset&gt;
+  );
+}</code></pre>
+          </div>
+          <p>
+            <code>useFormContext</code> throws a descriptive error when no
+            provider is above it, so a forgotten wrapper fails loudly rather
+            than silently doing nothing.
+          </p>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="field-arrays">
+          <h2>
+            Field arrays<a
+              class="anchor"
+              href="#field-arrays"
+              aria-label="Link to Field arrays"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>useFieldArray({ control, name })</code> manages a dynamic
+            list. The returned object is created <strong>once</strong> per
+            <code>(control, name)</code> and never re-created, and
+            <code>fields</code> is a <code>ReadonlySignal</code> that recomputes
+            only on <em>structural</em> changes — adding, removing, moving.
+            Editing a value inside a row never touches it.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >With &lt;For&gt;, even adding a row re-renders nothing</span
+              >
+            </div>
+            <pre><code data-lang="tsx">import { useForm, useFieldArray } from "@dmytromykhailiuk/preact-signal-hook-forms";
+import { For } from "@preact/signals/utils";
+
+type Values = { items: Array&lt;{ name: string; qty: number }&gt; };
+
+function Invoice() {
+  const form = useForm&lt;Values&gt;({ defaultValues: { items: [{ name: "", qty: 1 }] } });
+  const { fields, append, remove, move, swap, insert, clear } = useFieldArray&lt;Values&gt;({
+    control: form.control,
+    name: "items",
+  });
+
+  return (
+    &lt;form onSubmit={form.handleSubmit((v) =&gt; console.log(v))}&gt;
+      &lt;For each={fields} getKey={(f) =&gt; f.id}&gt;
+        {(item, index) =&gt; (
+          &lt;div class="row"&gt;
+            &lt;input {...form.register(`items.${index}.name`, { required: "Name required" })} /&gt;
+            &lt;input type="number" {...form.register(`items.${index}.qty`, {
+              valueAsNumber: true,
+              min: { value: 1, message: "At least 1" },
+            })} /&gt;
+            &lt;button type="button" onClick={() =&gt; remove(index)}&gt;×&lt;/button&gt;
+            &lt;button type="button" onClick={() =&gt; move(index, Math.max(0, index - 1))}&gt;↑&lt;/button&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/For&gt;
+
+      &lt;button type="button" onClick={() =&gt; append({ name: "", qty: 1 })}&gt;Add item&lt;/button&gt;
+      &lt;button type="button" onClick={clear}&gt;Clear all&lt;/button&gt;
+      &lt;button&gt;Submit&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Prefer plain JSX?</span>
+            <p>
+              <code>fields.value.map(...)</code> works too. Reading
+              <code>.value</code> subscribes the host component, so it
+              re-renders on <strong>structural changes only</strong> — never on
+              value edits. That is a perfectly reasonable trade for a short
+              list.
+            </p>
+            <div class="snippet">
+              <div class="snippet-head">
+                <span class="snippet-lang">tsx</span>
+              </div>
+              <pre><code data-lang="tsx">{fields.value.map((item, index) =&gt; (
+  &lt;div key={item.id}&gt;
+    &lt;input {...form.register(`items.${index}.name`)} /&gt;
+  &lt;/div&gt;
+))}</code></pre>
+            </div>
+          </div>
+
+          <h3>
+            Methods<a
+              class="anchor"
+              href="#field-arrays"
+              aria-label="Link to Methods"
+              >#</a
+            >
+          </h3>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                fields<span class="opt-type"
+                  >ReadonlySignal&lt;Array&lt;Item &amp; { id: string
+                  }&gt;&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  The rows, each with a stable <code>id</code> for keying. A
+                  snapshot of the values, not a live binding — bind inputs via
+                  <code>register(`items.${i}.field`)</code>, not via
+                  <code>item.field</code>.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                append<span class="opt-type"
+                  >(value: Item | Item[]) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>Add to the end. Accepts one item or several.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                prepend<span class="opt-type"
+                  >(value: Item | Item[]) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body"><p>Add to the front.</p></div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                insert<span class="opt-type"
+                  >(index: number, value: Item | Item[]) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body"><p>Add at a position.</p></div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                remove<span class="opt-type"
+                  >(index?: number | number[]) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Remove one index, several at once, or — with no argument —
+                  every row.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                swap<span class="opt-type"
+                  >(a: number, b: number) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Exchange two rows, ids included, so
+                  <code>&lt;For&gt;</code> moves the DOM nodes rather than
+                  rebuilding them.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                move<span class="opt-type"
+                  >(from: number, to: number) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>Relocate a row — the drag-and-drop primitive.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                replace<span class="opt-type">(values: Item[]) =&gt; void</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Swap the whole list. All ids are minted fresh, so every row
+                  remounts.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                update<span class="opt-type"
+                  >(index: number, value: Item) =&gt; void</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>Replace one row's value wholesale, keeping its id.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                clear<span class="opt-type">() =&gt; void</span>
+              </div>
+              <div class="opt-body">
+                <p>
+                  Empty the array outright, dropping the default items along
+                  with anything <code>append</code> added. To go back to the
+                  defaults instead, call <code>form.reset()</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3>
+            Validating a list<a
+              class="anchor"
+              href="#field-arrays"
+              aria-label="Link to Validating a list"
+              >#</a
+            >
+          </h3>
+          <p>
+            Per-row rules go on the row's fields. Rules about the array
+            <em>as a whole</em> — length, uniqueness, totals — go on the array
+            path itself, which you can register on a hidden input or simply
+            validate via <code>trigger</code>.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >Uniqueness across rows, plus a minimum length</span
+              >
+            </div>
+            <pre><code data-lang="tsx">// a rule on the whole array
+form.register("items", {
+  validate: {
+    notEmpty: (items) =&gt; (items?.length ?? 0) &gt; 0 || "Add at least one item",
+    unique: (items) =&gt; {
+      const names = (items ?? []).map((i: any) =&gt; i.name?.trim().toLowerCase());
+      return new Set(names).size === names.length || "Item names must be unique";
+    },
+    underBudget: (items, values) =&gt; {
+      const total = (items ?? []).reduce((s: number, i: any) =&gt; s + i.qty * i.price, 0);
+      return total &lt;= values.budget || `Total ${total} exceeds the budget`;
+    },
+  },
+});
+
+// surface it like any other field error
+const arrayError = useComputed(() =&gt; form.getFieldState("items").error.value?.message ?? "");
+&lt;p class="error"&gt;{arrayError}&lt;/p&gt;</code></pre>
+          </div>
+          <p>
+            A per-row rule that needs to see its siblings can find its own index
+            in the path:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">&lt;input {...form.register(`items.${index}.name`, {
+  required: "Required",
+  validate: (value, values) =&gt;
+    values.items.filter((i) =&gt; i.name === value).length === 1 || "Duplicate name",
+  deps: ["items"],
+})} /&gt;</code></pre>
+          </div>
+
+          <h3>
+            Nested arrays<a
+              class="anchor"
+              href="#field-arrays"
+              aria-label="Link to Nested arrays"
+              >#</a
+            >
+          </h3>
+          <p>
+            Arrays inside arrays work by composing paths. Give each nesting
+            level its own component so the inner <code>useFieldArray</code> gets
+            a stable name.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note">orders[i].lines[j].sku</span>
+            </div>
+            <pre><code data-lang="tsx">function Orders({ form }: { form: FormControl&lt;Values&gt; }) {
+  const orders = useFieldArray&lt;Values&gt;({ control: form.control, name: "orders" });
+  return (
+    &lt;&gt;
+      &lt;For each={orders.fields} getKey={(o) =&gt; o.id}&gt;
+        {(_order, i) =&gt; &lt;OrderLines form={form} index={i} /&gt;}
+      &lt;/For&gt;
+      &lt;button type="button" onClick={() =&gt; orders.append({ lines: [] })}&gt;Add order&lt;/button&gt;
+    &lt;/&gt;
+  );
+}
+
+function OrderLines({ form, index }: { form: FormControl&lt;Values&gt;; index: number }) {
+  const lines = useFieldArray&lt;Values&gt;({
+    control: form.control,
+    name: `orders.${index}.lines` as any,
+  });
+  return (
+    &lt;fieldset&gt;
+      &lt;For each={lines.fields} getKey={(l) =&gt; l.id}&gt;
+        {(_line, j) =&gt; (
+          &lt;input {...form.register(`orders.${index}.lines.${j}.sku`, { required: "SKU?" })} /&gt;
+        )}
+      &lt;/For&gt;
+      &lt;button type="button" onClick={() =&gt; lines.append({ sku: "" })}&gt;Add line&lt;/button&gt;
+    &lt;/fieldset&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="note warn">
+            <span class="note-label">Two things to know</span>
+            <p>
+              <strong>Ids are not data.</strong> <code>reset</code> and
+              <code>replace</code> mint fresh ids, because the underlying child
+              field nodes are re-created. Use them for keying and nothing else —
+              never persist them or send them to a server.
+            </p>
+            <p>
+              <strong>Removing a row shifts the paths below it.</strong>
+              <code>items.2</code> becomes <code>items.1</code>. The library
+              realigns the field nodes for you, so errors and dirty state follow
+              the rows correctly — but any path string you cached yourself is
+              now pointing at a different row.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="other-hooks">
+          <h2>
+            Other hooks<a
+              class="anchor"
+              href="#other-hooks"
+              aria-label="Link to Other hooks"
+              >#</a
+            >
+          </h2>
+          <p>
+            Three thin conveniences for components that hold a
+            <code>control</code> but not the original <code>form</code>. They
+            create nothing new — they just read what the control already
+            exposes, which is why they are safe to call anywhere, in any order.
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">
+                useWatch<span class="opt-type"
+                  >({ control, name? }) =&gt; ReadonlySignal</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  Identical to <code>control.watch(name?)</code>. With
+                  <code>name</code>, one field; without it, the whole model.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                useFormState<span class="opt-type"
+                  >({ control }) =&gt; FormState&lt;Values&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  The same <code>formState</code> object the control carries.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                useController<span class="opt-type"
+                  >({ control, name, rules?, defaultValue? }) =&gt; { field,
+                  fieldState }</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  The imperative core of <code>&lt;Controller&gt;</code>. Use it
+                  to build your own bound components.
+                </p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">
+                useFormContext<span class="opt-type"
+                  >&lt;Values&gt;() =&gt; FormControl&lt;Values&gt;</span
+                >
+              </div>
+              <div class="opt-body">
+                <p>
+                  The nearest control from <code>&lt;Form&gt;</code> or
+                  <code>&lt;FormProvider&gt;</code>. Throws when there is none.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >A reusable bound component built on useController</span
+              >
+            </div>
+            <pre><code data-lang="tsx">import { useController } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+function CurrencyInput({ control, name, currency = "UAH" }) {
+  const { field, fieldState } = useController({ control, name, rules: { required: "Required" } });
+  const display = useComputed(() =&gt;
+    field.value.value == null ? "" : `${field.value.value} ${currency}`,
+  );
+
+  return (
+    &lt;label&gt;
+      &lt;input
+        value={display}
+        onBlur={field.onBlur}
+        onInput={(e) =&gt; field.onChange(Number((e.target as HTMLInputElement).value.replace(/\D/g, "")))}
+      /&gt;
+      &lt;em&gt;{useComputed(() =&gt; fieldState.error.value?.message ?? "")}&lt;/em&gt;
+    &lt;/label&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span
+              ><span class="snippet-note"
+                >A summary component that only needs the control</span
+              >
+            </div>
+            <pre><code data-lang="tsx">function OrderTotal({ control }: { control: FormControl&lt;Values&gt; }) {
+  const items = useWatch({ control, name: "items" });
+  const total = useComputed(() =&gt;
+    (items.value ?? []).reduce((sum, i) =&gt; sum + (i.qty ?? 0) * (i.price ?? 0), 0),
+  );
+  return &lt;strong&gt;Total: {total}&lt;/strong&gt;;
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="recipes">
+          <p class="eyebrow">Patterns</p>
+          <h2>
+            Recipes<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to Recipes"
+              >#</a
+            >
+          </h2>
+          <p>
+            Complete, copy-ready solutions to the situations that come up in
+            every real form.
+          </p>
+
+          <h3>
+            Sign-up: async availability, password match, terms<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to Sign-up"
+              >#</a
+            >
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">type SignUp = {
+  username: string;
+  email: string;
+  password: string;
+  confirm: string;
+  acceptTerms: boolean;
+};
+
+function SignUpForm() {
+  const form = useForm&lt;SignUp&gt;({
+    defaultValues: { username: "", email: "", password: "", confirm: "", acceptTerms: false },
+    mode: "onTouched",
+    delayError: 400,
+  });
+
+  const onSubmit = form.handleSubmit(async (values) =&gt; {
+    try {
+      await api.signUp(values);
+      form.reset();
+    } catch (err) {
+      form.setError("email", { type: "server", message: err.message });
+    }
+  });
+
+  return (
+    &lt;form onSubmit={onSubmit}&gt;
+      &lt;input {...form.register("username", {
+        required: "Pick a username",
+        minLength: { value: 3, message: "At least 3 characters" },
+        validate: async (value, _v, signal) =&gt; {
+          if (!value || value.length &lt; 3) return true;
+          const res = await fetch(`/api/username?u=${value}`, { signal });
+          return (await res.json()).available || "Already taken";
+        },
+      })} /&gt;
+
+      &lt;input type="email" {...form.register("email", {
+        required: "Email is required",
+        pattern: { value: /^[^@\s]+@[^@\s]+\.\w+$/, message: "Invalid email" },
+      })} /&gt;
+
+      &lt;input type="password" {...form.register("password", {
+        required: "Required",
+        minLength: { value: 8, message: "At least 8 characters" },
+        deps: ["confirm"],
+      })} /&gt;
+
+      &lt;input type="password" {...form.register("confirm", {
+        validate: (v, values) =&gt; v === values.password || "Passwords do not match",
+      })} /&gt;
+
+      &lt;label&gt;
+        &lt;input type="checkbox" {...form.register("acceptTerms", {
+          required: "You must accept the terms",
+        })} /&gt;
+        I accept the terms
+      &lt;/label&gt;
+
+      &lt;button disabled={form.formState.isSubmitting}&gt;Create account&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+          </div>
+
+          <h3>
+            A multi-step wizard<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to A multi-step wizard"
+              >#</a
+            >
+          </h3>
+          <p>
+            One form, one model, validated a step at a time. The current step
+            lives in <code>formState.shared</code>, so no extra state and no
+            extra context.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import { Show } from "@preact/signals/utils";
+
+const STEPS = [
+  ["firstName", "lastName"],
+  ["street", "city", "zip"],
+  ["cardNumber", "cvc"],
+] as const;
+
+function Wizard() {
+  const form = useForm&lt;WizardValues&gt;({ defaultValues, mode: "onTouched" });
+  const step = useComputed(() =&gt; form.formState.shared.value?.step ?? 0);
+
+  const go = (delta: number) =&gt; {
+    form.formState.shared.value = {
+      ...form.formState.shared.peek(),
+      step: Math.max(0, Math.min(STEPS.length - 1, (form.formState.shared.peek()?.step ?? 0) + delta)),
+    };
+  };
+
+  const next = async () =&gt; {
+    const current = STEPS[form.formState.shared.peek()?.step ?? 0];
+    if (await form.trigger([...current] as any)) go(1);
+    else form.setFocus(current[0] as any);
+  };
+
+  return (
+    &lt;form onSubmit={form.handleSubmit((v) =&gt; api.checkout(v))}&gt;
+      &lt;Show when={useComputed(() =&gt; step.value === 0)}&gt;{() =&gt; &lt;NameStep form={form} /&gt;}&lt;/Show&gt;
+      &lt;Show when={useComputed(() =&gt; step.value === 1)}&gt;{() =&gt; &lt;AddressStep form={form} /&gt;}&lt;/Show&gt;
+      &lt;Show when={useComputed(() =&gt; step.value === 2)}&gt;{() =&gt; &lt;PaymentStep form={form} /&gt;}&lt;/Show&gt;
+
+      &lt;nav&gt;
+        &lt;button type="button" onClick={() =&gt; go(-1)} disabled={useComputed(() =&gt; step.value === 0)}&gt;
+          Back
+        &lt;/button&gt;
+        &lt;Show when={useComputed(() =&gt; step.value &lt; STEPS.length - 1)}&gt;
+          {() =&gt; &lt;button type="button" onClick={next}&gt;Next&lt;/button&gt;}
+        &lt;/Show&gt;
+        &lt;Show when={useComputed(() =&gt; step.value === STEPS.length - 1)}&gt;
+          {() =&gt; &lt;button disabled={form.formState.isSubmitting}&gt;Pay&lt;/button&gt;}
+        &lt;/Show&gt;
+      &lt;/nav&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+          </div>
+
+          <h3>
+            Dependent selects (country → city)<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to Dependent selects"
+              >#</a
+            >
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">function LocationFields({ form }) {
+  const country = form.watch("country");
+
+  // Clear the city whenever the country changes — a signal effect, not a render.
+  useSignalEffect(() =&gt; {
+    country.value;                                  // subscribe
+    if (form.getValues("city")) form.setFieldValue("city", "");
+  });
+
+  const cities = useComputed(() =&gt; CITIES[country.value] ?? []);
+
+  return (
+    &lt;&gt;
+      &lt;select {...form.register("country", { required: "Pick a country" })}&gt;
+        &lt;option value=""&gt;Choose…&lt;/option&gt;
+        &lt;option value="ua"&gt;Ukraine&lt;/option&gt;
+        &lt;option value="pl"&gt;Poland&lt;/option&gt;
+      &lt;/select&gt;
+
+      &lt;select {...form.register("city", { required: "Pick a city" })}&gt;
+        &lt;option value=""&gt;Choose…&lt;/option&gt;
+        &lt;For each={cities}&gt;{(c) =&gt; &lt;option value={c.id}&gt;{c.name}&lt;/option&gt;}&lt;/For&gt;
+      &lt;/select&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+          </div>
+
+          <h3>
+            Unsaved-changes guard<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to Unsaved-changes guard"
+              >#</a
+            >
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">useSignalEffect(() =&gt; {
+  if (!form.formState.isDirty.value) return;
+  const warn = (e: BeforeUnloadEvent) =&gt; { e.preventDefault(); e.returnValue = ""; };
+  window.addEventListener("beforeunload", warn);
+  return () =&gt; window.removeEventListener("beforeunload", warn);
+});</code></pre>
+          </div>
+
+          <h3>
+            Autosave a draft to localStorage<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to Autosave"
+              >#</a
+            >
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const form = useForm&lt;Draft&gt;({
+  // restore synchronously so the very first paint already has the draft
+  defaultValues: JSON.parse(localStorage.getItem("draft") ?? "null") ?? { title: "", body: "" },
+});
+
+useSignalEffect(() =&gt; {
+  const snapshot = JSON.stringify(form.values.value);   // subscribes to the model
+  const t = setTimeout(() =&gt; localStorage.setItem("draft", snapshot), 500);
+  return () =&gt; clearTimeout(t);
+});
+
+const onSubmit = form.handleSubmit(async (values) =&gt; {
+  await api.publish(values);
+  localStorage.removeItem("draft");
+  form.reset({ title: "", body: "" });
+});</code></pre>
+          </div>
+
+          <h3>
+            File upload with size and type checks<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to File upload"
+              >#</a
+            >
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">const MAX = 5 * 1024 * 1024;
+
+&lt;input type="file" accept="image/*" {...form.register("avatar", {
+  required: "Choose a file",
+  validate: {
+    size: (files: FileList) =&gt; !files?.[0] || files[0].size &lt;= MAX || "Max 5 MB",
+    type: (files: FileList) =&gt;
+      !files?.[0] || files[0].type.startsWith("image/") || "Images only",
+  },
+})} /&gt;
+
+{/* a live preview, without re-rendering the form */}
+const preview = useComputed(() =&gt; {
+  const files = form.watch("avatar").value as FileList | null;
+  return files?.[0] ? URL.createObjectURL(files[0]) : "";
+});
+&lt;Show when={preview}&gt;{() =&gt; &lt;img src={preview} alt="" /&gt;}&lt;/Show&gt;</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Submitting files</span>
+            <p>
+              <code>getValues()</code> gives you the
+              <code>FileList</code> itself, so build the request body from it
+              directly:
+              <code
+                >const body = new FormData(); body.append("avatar",
+                values.avatar[0]);</code
+              >. Note that a file input's value cannot be set programmatically —
+              <code>reset</code> can only clear it.
+            </p>
+          </div>
+
+          <h3>
+            Testing a form<a
+              class="anchor"
+              href="#recipes"
+              aria-label="Link to Testing a form"
+              >#</a
+            >
+          </h3>
+          <p>
+            Because <code>createFormControl</code> has no Preact dependency, the
+            logic can be tested without rendering anything at all.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">import { createFormControl } from "@dmytromykhailiuk/preact-signal-hook-forms";
+import { expect, test } from "vitest";
+
+test("passwords must match", async () =&gt; {
+  const control = createFormControl&lt;{ password: string; confirm: string }&gt;({
+    defaultValues: { password: "", confirm: "" },
+  });
+
+  control.register("confirm", {
+    validate: (v, values) =&gt; v === values.password || "Passwords do not match",
+  });
+
+  control.setFieldValue("password", "hunter2222");
+  control.setFieldValue("confirm", "nope");
+
+  expect(await control.trigger()).toBe(false);
+  expect(control.getFieldState("confirm").error.value?.message).toBe("Passwords do not match");
+
+  control.setFieldValue("confirm", "hunter2222");
+  expect(await control.trigger()).toBe(true);
+});</code></pre>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="typescript">
+          <h2>
+            TypeScript<a
+              class="anchor"
+              href="#typescript"
+              aria-label="Link to TypeScript"
+              >#</a
+            >
+          </h2>
+          <p>
+            Give <code>useForm</code> your model and everything downstream
+            follows: field names autocomplete as dot-paths, values are typed per
+            path, and a typo is a compile error rather than a silent
+            <code>undefined</code>.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">type Values = {
+  email: string;
+  profile: { age: number; address: { city: string } };
+  items: Array&lt;{ name: string; qty: number }&gt;;
+};
+
+const form = useForm&lt;Values&gt;();
+
+form.register("profile.address.city");   // ✅ autocompleted
+form.register("profile.address.town");   // ❌ compile error
+form.register("items.0.qty");            // ✅ typed as number
+
+const age: number = form.getValues("profile.age");        // ✅ inferred
+const city = form.watch("profile.address.city");          // ReadonlySignal&lt;string&gt;
+
+form.setFieldValue("profile.age", "old");                 // ❌ string is not number</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Helper</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>FieldValues</code></td>
+                  <td>
+                    The base constraint — <code>Record&lt;string, any&gt;</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>FieldPath&lt;V&gt;</code></td>
+                  <td>Every valid dot-path of <code>V</code></td>
+                </tr>
+                <tr>
+                  <td><code>FieldArrayPath&lt;V&gt;</code></td>
+                  <td>Only the paths whose value is an array</td>
+                </tr>
+                <tr>
+                  <td><code>FieldPathValue&lt;V, N&gt;</code></td>
+                  <td>The type at path <code>N</code></td>
+                </tr>
+                <tr>
+                  <td><code>RegisterOptions&lt;V, N&gt;</code></td>
+                  <td>Rules, typed against that field's value</td>
+                </tr>
+                <tr>
+                  <td><code>FormControl&lt;V&gt;</code></td>
+                  <td>The control object, for props</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>FieldError</code> / <code>FieldErrors&lt;V&gt;</code>
+                  </td>
+                  <td>One error / the nested error tree</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>FormState&lt;V&gt;</code> / <code>FieldState</code>
+                  </td>
+                  <td>Reactive state shapes</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>Resolver&lt;V&gt;</code> /
+                    <code>ResolverResult&lt;V&gt;</code>
+                  </td>
+                  <td>The resolver contract</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>SubmitHandler&lt;V&gt;</code> /
+                    <code>SubmitErrorHandler&lt;V&gt;</code>
+                  </td>
+                  <td><code>handleSubmit</code> callbacks</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Write generic form components by taking the model as a parameter:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span class="snippet-lang">tsx</span>
+            </div>
+            <pre><code data-lang="tsx">import type { FormControl, FieldPath, FieldValues } from "@dmytromykhailiuk/preact-signal-hook-forms";
+
+interface TextFieldProps&lt;V extends FieldValues&gt; {
+  form: FormControl&lt;V&gt;;
+  name: FieldPath&lt;V&gt;;      // callers get autocompletion for *their* model
+  label: string;
+}
+
+export function TextField&lt;V extends FieldValues&gt;({ form, name, label }: TextFieldProps&lt;V&gt;) {
+  const error = useComputed(() =&gt; form.getFieldState(name).error.value?.message ?? "");
+  return (
+    &lt;label&gt;
+      &lt;span&gt;{label}&lt;/span&gt;
+      &lt;input {...form.register(name)} /&gt;
+      &lt;em&gt;{error}&lt;/em&gt;
+    &lt;/label&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Template literal paths</span>
+            <p>
+              Inside a field array, <code>`items.${index}.name`</code> is
+              inferred correctly when <code>index</code> is a
+              <code>number</code>. For deeply dynamic paths TypeScript
+              occasionally needs a nudge —
+              <code>as FieldPath&lt;Values&gt;</code> is the intended escape
+              hatch, not a workaround.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="migration">
+          <h2>
+            Coming from react-hook-form<a
+              class="anchor"
+              href="#migration"
+              aria-label="Link to Coming from react-hook-form"
+              >#</a
+            >
+          </h2>
+          <p>
+            The API is deliberately familiar. The one shift that matters:
+            <strong
+              >read <code>.value</code>, or render the signal — don't expect a
+              re-render.</strong
+            >
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>react-hook-form</th>
+                  <th>preact-signal-hook-forms</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>watch("x")</code> → value, re-renders</td>
+                  <td>
+                    <code>watch("x")</code> → <strong>signal</strong>, no
+                    re-render
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>formState.isDirty</code> → boolean</td>
+                  <td>
+                    <code>formState.isDirty</code> →
+                    <strong>signal</strong> (<code>.value</code>)
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>errors.x?.message</code></td>
+                  <td><code>getFieldState("x").error.value?.message</code></td>
+                </tr>
+                <tr>
+                  <td><code>setValue("x", v)</code> → one field</td>
+                  <td><code>setFieldValue("x", v)</code></td>
+                </tr>
+                <tr>
+                  <td>— (no equivalent)</td>
+                  <td>
+                    <code>setValue(values)</code> → replaces the whole model
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>getValues()</code> / <code>watch()</code></td>
+                  <td>
+                    also <code>form.values</code> — the model as one signal
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>&lt;Controller&gt;</code> for everything controlled
+                  </td>
+                  <td>
+                    <code>register</code> for native inputs,
+                    <code>&lt;Controller&gt;</code> for the rest
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>register("x")</code> →
+                    <code>{ onChange, ref, … }</code>
+                  </td>
+                  <td>
+                    also returns a bindable <code>value</code>
+                    <strong>signal</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>useFieldArray</code> → <code>fields</code> array
+                  </td>
+                  <td>
+                    <code>fields</code> → <strong>signal</strong>, iterate with
+                    <code>&lt;For&gt;</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>formState.dirtyFields</code> → nested object</td>
+                  <td>
+                    <code>dirtyFields</code> → <code>Set&lt;string&gt;</code> of
+                    paths
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>useFormState({ control, name })</code></td>
+                  <td>
+                    <code>useFormState({ control })</code> — no subscription
+                    slicing needed
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Things that behave identically and need no thought:
+            <code>mode</code> / <code>reValidateMode</code> semantics, every
+            built-in rule and its <code>{ value, message }</code> form,
+            <code>criteriaMode</code>, <code>delayError</code>,
+            <code>shouldFocusError</code>, <code>shouldUnregister</code>,
+            <code>handleSubmit(onValid, onInvalid)</code>, <code>trigger</code>,
+            <code>setError</code> / <code>clearErrors</code>,
+            <code>reset</code> and its <code>keep*</code> options, and the
+            resolver contract.
+          </p>
+          <div class="note">
+            <span class="note-label">Porting checklist</span>
+            <ol style="margin-bottom: 0">
+              <li>
+                Rename every single-field <code>setValue</code> to
+                <code>setFieldValue</code>.
+              </li>
+              <li>
+                Delete <code>watch</code> destructuring — bind the signal into
+                JSX instead.
+              </li>
+              <li>
+                Replace <code>errors.x?.message</code> reads with
+                <code>getFieldState</code> + <code>useComputed</code>.
+              </li>
+              <li>
+                Swap <code>fields.map</code> for
+                <code>&lt;For each={fields}&gt;</code> (or keep
+                <code>.map</code> on <code>fields.value</code>).
+              </li>
+              <li>
+                Drop <code>&lt;Controller&gt;</code> wrappers around plain
+                <code>&lt;input&gt;</code>s — <code>register</code> handles them
+                controlled.
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <section id="exports">
+          <h2>
+            Exports<a
+              class="anchor"
+              href="#exports"
+              aria-label="Link to Exports"
+              >#</a
+            >
+          </h2>
+          <h4>Hooks</h4>
+          <p>
+            <code>useForm</code> · <code>useFormContext</code> ·
+            <code>useWatch</code> · <code>useFormState</code> ·
+            <code>useController</code> · <code>useFieldArray</code>
+          </p>
+          <h4>Components</h4>
+          <p>
+            <code>Form</code> · <code>Field</code> · <code>Controller</code> ·
+            <code>FormProvider</code>
+          </p>
+          <h4>Core</h4>
+          <p>
+            <code>createFormControl</code> · <code>FormControlContext</code>
+          </p>
+          <h4>Resolvers (separate entry points)</h4>
+          <p>
+            <code>zodResolver</code> from <code>…/resolvers/zod</code> ·
+            <code>valibotResolver</code> from <code>…/resolvers/valibot</code> ·
+            <code>yupResolver</code> from <code>…/resolvers/yup</code>
+          </p>
+          <h4>Types</h4>
+          <p>
+            <code>FieldValues</code> · <code>FieldPath</code> ·
+            <code>FieldArrayPath</code> · <code>FieldPathValue</code> ·
+            <code>Path</code> · <code>ArrayPath</code> ·
+            <code>PathValue</code> · <code>FieldElement</code> ·
+            <code>FieldError</code> · <code>FieldErrors</code> ·
+            <code>FieldState</code> · <code>FormState</code> ·
+            <code>FormControl</code> · <code>FieldNode</code> ·
+            <code>RegisterOptions</code> · <code>RegisterReturn</code> ·
+            <code>SetValueOptions</code> · <code>ResetOptions</code> ·
+            <code>UseFormOptions</code> · <code>ValidationMode</code> ·
+            <code>ReValidateMode</code> · <code>ValidationRule</code> ·
+            <code>Validator</code> · <code>Resolver</code> ·
+            <code>ResolverResult</code> · <code>SubmitHandler</code> ·
+            <code>SubmitErrorHandler</code> · <code>FormProps</code> ·
+            <code>FieldProps</code> · <code>FieldRenderProps</code> ·
+            <code>ControllerProps</code> · <code>ControllerRenderProps</code> ·
+            <code>ControllerField</code> · <code>FormProviderProps</code> ·
+            <code>UseControllerProps</code> · <code>UseControllerReturn</code> ·
+            <code>UseFieldArrayProps</code> · <code>UseFieldArrayReturn</code>
+          </p>
+          <p>
+            Full TSDoc ships with the package — hover any of these in your
+            editor for the same reference material inline.
+          </p>
+        </section>
+
+        <footer>
+          <p>
+            MIT ·
+            <a
+              href="https://github.com/dmytromykhailiuk/preact-signal-hook-forms"
+              >github.com/dmytromykhailiuk/preact-signal-hook-forms</a
+            >
+            · Run the live playground with <code>npm run playground</code>.
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // Everything here is progressive enhancement: the page is fully readable
+        // without it. Each part is isolated so one failure cannot take the rest down.
+        function attempt(fn) {
+          try {
+            fn();
+          } catch (err) {
+            if (window.console) console.warn("[docs]", err);
+          }
+        }
+
+        /* ── theme toggle ─────────────────────────────────────────────── */
+        attempt(function () {
+          var root = document.documentElement;
+          var toggle = document.getElementById("theme-toggle");
+          if (!toggle) return;
+
+          function prefersDark() {
+            // matchMedia is missing in some embedded/older engines — treating that
+            // as "light" is harmless, throwing here would kill the whole script.
+            return (
+              typeof window.matchMedia === "function" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches
+            );
+          }
+          function currentTheme() {
+            return (
+              root.getAttribute("data-theme") ||
+              (prefersDark() ? "dark" : "light")
+            );
+          }
+          function label() {
+            toggle.textContent =
+              currentTheme() === "dark" ? "Light theme" : "Dark theme";
+          }
+          toggle.addEventListener("click", function () {
+            root.setAttribute(
+              "data-theme",
+              currentTheme() === "dark" ? "light" : "dark"
+            );
+            label();
+          });
+          label();
+        });
+
+        /* ── syntax highlighting ──────────────────────────────────────── */
+        var KEYWORDS = new Set([
+          "const",
+          "let",
+          "var",
+          "function",
+          "return",
+          "import",
+          "export",
+          "from",
+          "type",
+          "interface",
+          "extends",
+          "implements",
+          "new",
+          "class",
+          "if",
+          "else",
+          "for",
+          "of",
+          "in",
+          "await",
+          "async",
+          "true",
+          "false",
+          "null",
+          "undefined",
+          "as",
+          "typeof",
+          "default",
+          "this",
+          "void",
+        ]);
+        var PATTERN =
+          /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+
+        function esc(s) {
+          return s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        function highlight(code, isJson) {
+          var out = "",
+            last = 0,
+            m;
+          PATTERN.lastIndex = 0;
+          while ((m = PATTERN.exec(code)) !== null) {
+            out += esc(code.slice(last, m.index));
+            if (m[1]) {
+              out += '<span class="tok-com">' + esc(m[1]) + "</span>";
+            } else if (m[2]) {
+              // In JSON, a string immediately followed by ':' is a key.
+              var after = code.slice(PATTERN.lastIndex);
+              var isKey = isJson && /^\s*:/.test(after);
+              out +=
+                '<span class="' +
+                (isKey ? "tok-key" : "tok-str") +
+                '">' +
+                esc(m[2]) +
+                "</span>";
+            } else if (m[3]) {
+              out += '<span class="tok-num">' + esc(m[3]) + "</span>";
+            } else if (m[4] && KEYWORDS.has(m[4])) {
+              out += '<span class="tok-kw">' + esc(m[4]) + "</span>";
+            } else {
+              out += esc(m[0]);
+            }
+            last = PATTERN.lastIndex;
+          }
+          return out + esc(code.slice(last));
+        }
+
+        attempt(function () {
+          Array.prototype.forEach.call(
+            document.querySelectorAll("code[data-lang]"),
+            function (block) {
+              var lang = block.getAttribute("data-lang");
+              if (lang === "sh") return;
+              block.innerHTML = highlight(block.textContent, lang === "json");
+            }
+          );
+        });
+
+        /* ── table-of-contents scroll spy ─────────────────────────────── */
+        attempt(function () {
+          if (!("IntersectionObserver" in window)) return;
+
+          var byId = {};
+          var targets = [];
+          Array.prototype.forEach.call(
+            document.querySelectorAll("nav.toc a"),
+            function (link) {
+              var id = link.getAttribute("href").slice(1);
+              var el = document.getElementById(id);
+              if (!el) return;
+              byId[id] = link;
+              targets.push(el);
+            }
+          );
+          if (!targets.length) return;
+
+          var active = null;
+          function setActive(id) {
+            if (id === active) return;
+            if (active && byId[active])
+              byId[active].classList.remove("is-active");
+            active = id;
+            if (byId[id]) byId[id].classList.add("is-active");
+          }
+
+          var visible = {};
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                visible[entry.target.id] = entry.isIntersecting;
+              });
+              // Highlight the first section, in document order, that is on screen.
+              for (var i = 0; i < targets.length; i++) {
+                if (visible[targets[i].id]) {
+                  setActive(targets[i].id);
+                  return;
+                }
+              }
+            },
+            { rootMargin: "0px 0px -70% 0px", threshold: 0 }
+          );
+          targets.forEach(function (el) {
+            observer.observe(el);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

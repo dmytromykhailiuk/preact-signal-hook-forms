@@ -3,6 +3,10 @@
 > Performant, fully-typed forms for **Preact**, built entirely on `@preact/signals`.
 > A functional analogue of [react-hook-form](https://react-hook-form.com) — **signal-first, zero re-render.**
 
+> **Full documentation:** open [Docs](https://dmytromykhailiuk.github.io/preact-signal-hook-forms/)
+> in a browser — every option, with examples, a table of contents and cross-links.
+> This README is the short form.
+
 - ⚡️ **Zero re-render.** The component body runs **once**. Every value, error and
   flag flows through signals straight to the DOM.
 - 🎯 **Signal-first.** Field state _is_ a signal you can drop anywhere:
@@ -20,10 +24,10 @@ npm install @dmytromykhailiuk/preact-signal-hook-forms
 
 Requires **Node.js ≥ 18** and the peer dependencies every Preact app already has:
 
-| Peer dependency   | Version                |
-| ----------------- | ---------------------- |
-| `preact`          | `>=10.11.0`            |
-| `@preact/signals` | `>=1.2.0` or `^2.0.0`  |
+| Peer dependency   | Version               |
+| ----------------- | --------------------- |
+| `preact`          | `>=10.11.0`           |
+| `@preact/signals` | `>=1.2.0` or `^2.0.0` |
 
 Schema libraries (`zod`, `valibot`, `yup`) are **optional** — install one only if
 you use its resolver.
@@ -33,16 +37,16 @@ you use its resolver.
 - [Quick start](#quick-start)
 - [Why signals?](#why-signals)
 - [Core concepts](#core-concepts)
-  - [`useForm(options)`](#useformoptions)
-  - [`register(name, rules?)`](#registername-rules)
-  - [Reading values: `values`, `watch`, `getValues`](#reading-values-values-watch-getvalues)
-  - [Writing values: `setFieldValue`, `setValue`](#writing-values-setfieldvalue-setvalue)
-  - [`reset(values?, options?)`](#resetvalues-options)
-  - [`formState`](#formstate)
+  - `[useForm(options)](#useformoptions)`
+  - `[register(name, rules?)](#registername-rules)`
+  - [Reading values:](#reading-values-values-watch-getvalues) `values`[,](#reading-values-values-watch-getvalues) `watch`[,](#reading-values-values-watch-getvalues) `getValues`
+  - [Writing values:](#writing-values-setfieldvalue-setvalue) `setFieldValue`[,](#writing-values-setfieldvalue-setvalue) `setValue`
+  - `[reset(values?, options?)](#resetvalues-options)`
+  - `[formState](#formstate)`
   - [Showing errors](#showing-errors)
 - [Validation](#validation)
 - [Declarative components](#declarative-components)
-- [Dynamic lists — `useFieldArray`](#dynamic-lists--usefieldarray)
+- [Dynamic lists —](#dynamic-lists--usefieldarray) `useFieldArray`
 - [Other hooks](#other-hooks)
 - [Migrating from react-hook-form](#migrating-from-react-hook-form)
 - [API reference](#api-reference)
@@ -96,18 +100,18 @@ nothing re-renders.
 Creates a form controller that stays **stable for the component's lifetime**
 (options are read once, on the first render). All options:
 
-| Option             | Type                                                          | Default        |
-| ------------------ | ------------------------------------------------------------- | -------------- |
-| `defaultValues`    | `Partial<Values>`                                             | `{}`           |
-| `mode`             | `"onChange" \| "onBlur" \| "onSubmit" \| "onTouched" \| "all"`| `"onSubmit"`   |
-| `reValidateMode`   | `"onChange" \| "onBlur" \| "onSubmit"`                        | `"onChange"`   |
-| `resolver`         | `Resolver<Values>`                                            | –              |
-| `criteriaMode`     | `"firstError" \| "all"`                                       | `"firstError"` |
-| `shouldFocusError` | `boolean`                                                     | `true`         |
-| `shouldUnregister` | `boolean`                                                     | `false`        |
-| `delayError`       | `number` (ms)                                                 | –              |
+| Option             | Type               | Default  |
+| ------------------ | ------------------ | -------- | -------------- | ------------ | ------ | ------------ |
+| `defaultValues`    | `Partial<Values>`  | `{}`     |
+| `mode`             | `"onChange"        | "onBlur" | "onSubmit"     | "onTouched"  | "all"` | `"onSubmit"` |
+| `reValidateMode`   | `"onChange"        | "onBlur" | "onSubmit"`    | `"onChange"` |
+| `resolver`         | `Resolver<Values>` | –        |
+| `criteriaMode`     | `"firstError"      | "all"`   | `"firstError"` |
+| `shouldFocusError` | `boolean`          | `true`   |
+| `shouldUnregister` | `boolean`          | `false`  |
+| `delayError`       | `number` (ms)      | –        |
 
-`delayError` debounces the *appearance* of a new error: validation still runs
+`delayError` debounces the _appearance_ of a new error: validation still runs
 immediately, but the message is held back for the given delay so it never
 flashes mid-keystroke. Clearing is always instant — the moment the field
 becomes valid the error disappears, and a pending message is cancelled.
@@ -127,8 +131,8 @@ Returns props to spread onto a DOM element:
 <input {...form.register("email", { required: true, pattern: /@/ })} />
 ```
 
-The returned `value` is a **read-only signal bound directly to the element's
-`value` attribute**. Nullish model values surface as `""` so an empty field
+The returned `value` is a **read-only signal bound directly to the element's**
+`value` **attribute**. Nullish model values surface as `""` so an empty field
 renders empty (never the string `"undefined"`); read the actual model value
 with `getValues(name)` or `watch(name)`.
 
@@ -151,8 +155,8 @@ Checkbox / radio / file inputs are driven through the `ref` (their `checked` /
   subscription). Use it inside event handlers.
 
 ```tsx
-<pre>{JSON.stringify(form.values.value, null, 2)}</pre>   // reactive
-const email = form.getValues("email");                    // one-off read
+<pre>{JSON.stringify(form.values.value, null, 2)}</pre>; // reactive
+const email = form.getValues("email"); // one-off read
 ```
 
 ### Writing values: `setFieldValue`, `setValue`
@@ -183,15 +187,15 @@ Options: `keepValues`, `keepDirty`, `keepErrors`, `keepTouched`,
 `keepIsSubmitted`, `keepSubmitCount`.
 
 `keepDirty` preserves the user's in-progress edits through the reset: every
-field that is dirty (differs from the *old* defaults) keeps its current value,
+field that is dirty (differs from the _old_ defaults) keeps its current value,
 while clean fields adopt the new ones — the classic "background refetch must
 not clobber unsaved edits" case. Kept fields stay dirty against the new
 baseline. This includes field arrays: structural changes and item edits
 survive, except edits to items the new defaults no longer contain.
 
 ```tsx
-form.reset();                          // back to the original defaults
-form.reset(serverData);                // adopt server data as the new baseline
+form.reset(); // back to the original defaults
+form.reset(serverData); // adopt server data as the new baseline
 form.reset(serverData, { keepDirty: true }); // refetch without losing edits
 form.reset(undefined, { keepValues: true }); // clear errors/touched, keep values
 ```
@@ -201,8 +205,10 @@ form.reset(undefined, { keepValues: true }); // clear errors/touched, keep value
 Every property is a signal — drop it straight into JSX:
 
 ```tsx
-<button disabled={form.formState.isSubmitting}>Save</button>
-{form.formState.isDirty.value && <span>Unsaved changes</span>}
+<button disabled={form.formState.isSubmitting}>Save</button>;
+{
+  form.formState.isDirty.value && <span>Unsaved changes</span>;
+}
 ```
 
 `errors`, `isDirty`, `isValid`, `isValidating`, `isSubmitting`, `isSubmitted`,
@@ -226,7 +232,9 @@ form.formState.shared.value = { activeSection: "billing" };
 ```tsx
 import { computed } from "@preact/signals";
 
-const nameError = computed(() => form.getFieldState("name").error.value?.message);
+const nameError = computed(
+  () => form.getFieldState("name").error.value?.message
+);
 // Rendered as a live text node — no re-render:
 <span class="error">{nameError}</span>;
 ```
@@ -253,14 +261,15 @@ model** — return `true`/`undefined` when valid, or a message string:
 
 ```tsx
 form.register("confirm", {
-  validate: (value, values) => value === values.password || "Passwords do not match",
+  validate: (value, values) =>
+    value === values.password || "Passwords do not match",
 });
 ```
 
 Async validators are awaited (`validate: async (v) => …`), and out-of-order
 results are race-safe: when a newer validation starts while an older one is
-still in flight, the stale run's result is discarded **and its `AbortSignal`
-fires** — pass it to `fetch` so the server request is actually cancelled, not
+still in flight, the stale run's result is discarded **and its** `AbortSignal`
+**fires** — pass it to `fetch` so the server request is actually cancelled, not
 just ignored:
 
 ```tsx
@@ -339,16 +348,20 @@ Render-prop or auto-binding, using the `control` prop or a surrounding
 `<Form>` / `<FormProvider>`:
 
 ```tsx
-{/* render-prop — full control over the markup */}
+{
+  /* render-prop — full control over the markup */
+}
 <Field name="email" rules={{ required: true }}>
   {({ field, fieldState }) => <input {...field} type="email" />}
-</Field>
+</Field>;
 
-{/* auto-binding — `as` picks the element, extra props pass through */}
+{
+  /* auto-binding — `as` picks the element, extra props pass through */
+}
 <Field name="plan" as="select">
   <option value="free">Free</option>
   <option value="pro">Pro</option>
-</Field>
+</Field>;
 ```
 
 ### `<Controller>`
@@ -399,11 +412,15 @@ return (
       {(item, i) => (
         <div>
           <input {...form.register(`items.${i}.name`)} />
-          <button type="button" onClick={() => remove(i)}>×</button>
+          <button type="button" onClick={() => remove(i)}>
+            ×
+          </button>
         </div>
       )}
     </For>
-    <button type="button" onClick={() => append({ name: "" })}>Add</button>
+    <button type="button" onClick={() => append({ name: "" })}>
+      Add
+    </button>
   </>
 );
 ```
@@ -417,7 +434,7 @@ field edits always flow through signals without a re-render.
 
 `clear()` empties the array outright, dropping the default items along with
 anything `append` added. To go back to the defaults instead, call
-`form.reset()` — see [`reset`](#resetvalues-options).
+`form.reset()` — see `[reset](#resetvalues-options)`.
 
 > **Note:** item `id`s are regenerated by `reset` (its child field nodes are
 > re-created), so don't persist them outside the form.
@@ -458,20 +475,9 @@ Full TSDoc ships with the package (hover in your editor). Public surface:
 - Core: `createFormControl` (framework-agnostic controller factory),
   `FormControlContext`
 - Resolvers: `zodResolver`, `valibotResolver`, `yupResolver`
-- Types: `FieldValues`, `FieldPath`, `FieldPathValue`, `RegisterOptions`,
-  `RegisterReturn`, `FieldError`, `FieldErrors`, `FormState`, `FieldState`,
+- Types: `FieldValues`, `FieldPath`, `FieldPathValue`, `RegisterOptions`,  
+  `RegisterReturn`, `FieldError`, `FieldErrors`, `FormState`, `FieldState`,  
   `Resolver`, `SetValueOptions`, `ResetOptions`, `UseFormOptions`, …
-
-## Development
-
-```bash
-npm install
-npm test              # vitest, single run
-npm run typecheck     # tsc --noEmit
-npm run lint          # biome
-npm run build         # tsup → dist/
-npm run playground    # live demo at src/playground
-```
 
 ## License
 

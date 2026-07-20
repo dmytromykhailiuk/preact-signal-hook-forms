@@ -1,6 +1,6 @@
 {
   "name": "@dmytromykhailiuk/preact-signal-hook-forms",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Performant, fully-typed forms for Preact — a react-hook-form analogue built entirely on @preact/signals. Signal-first, zero re-render.",
   "type": "module",
   "sideEffects": false,
@@ -29,7 +29,10 @@
     "valibot",
     "yup"
   ],
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
