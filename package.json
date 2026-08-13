@@ -1,6 +1,6 @@
 {
   "name": "@dmytromykhailiuk/preact-signal-hook-forms",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Performant, fully-typed forms for Preact — a react-hook-form analogue built entirely on @preact/signals. Signal-first, zero re-render.",
   "type": "module",
   "sideEffects": false,
@@ -131,5 +131,5 @@
   "bugs": {
     "url": "https://github.com/dmytromykhailiuk/preact-signal-hook-forms/issues"
   },
-  "homepage": "https://github.com/dmytromykhailiuk/preact-signal-hook-forms#readme"
+  "homepage": "https://dmytromykhailiuk.github.io/preact-signal-hook-forms/"
 }
